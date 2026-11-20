@@ -1,0 +1,14 @@
+{
+  "trace-inverter": {
+    "body": "Trace-Inverter-4B-NoBubble is a Qwen3-4B-Instruct-2507 fine-tune that reconstructs a synthetic reasoning trace from only a problem and its known final answer, without needing a reasoning bubble or summary at inference time. I trained it on the reconstructed-trace targets from Jackrong's Claude Opus 4.6 and 4.7 trace-inversion datasets while stripping the reasoning bubbles out of the inputs.\n\nOn the held-out public test it reaches 0.6500 Token F1, 0.3916 ROUGE-L, and 100% format pass, up from 0.4059, 0.2081, and 0% for the base model. The output is a synthetic reconstruction rather than recovered hidden chain-of-thought, and if given a wrong answer it will still build a plausible path toward it."
+  },
+  "write-corpus": {
+    "body": "AMKwen 3.0 Write Corpus turns 184,937 English FineWeb pages into write-this-page training pairs, alongside a frozen 2,000-page evaluation split never used in training. Each row pairs a model-generated six-field writing brief (target length, em-dash rule, use case, style, task prompt, and outline) with cleaned human FineWeb text where only menus, cookie banners, and link footers were dropped and no sentences were rewritten. Built for Distribution Fine-Tuning experiments on small models like Qwen3.5-4B."
+  },
+  "repro-llm-judge": {
+    "body": "Open Trackio experiment logbook for ICML 2026 Agent Repro Challenge, reproduces How to Correctly Report LLM-as-a-Judge Evaluations (Lee et al., ICML 2026). The five claims are independently verified (10/10 pts): plug-in bias-adjusted estimator, Wald-type confidence interval, bias-reduction threshold, optimal sample allocation and Monte Carlo simulations."
+  },
+  "icml-repro": {
+    "body": "I participated in the Reproducing ICML 2026 Open Reproductions challenge, organized with Trackio, Hugging Face and alphaXiv, from July 15 to August 2, 2026. My work went claim by claim across published papers, with each verification checked independently by the automated Logbook Judge.\n\nI finished 7th out of 364 entries on the leaderboard under the handle amkkk, with 491 claims verified across 164 papers, 277 published logbooks, and 1,674 points."
+  }
+}

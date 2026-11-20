@@ -1,0 +1,18 @@
+{
+  "mapping": {
+    "heading": "Head layout",
+    "body": "I started from the original attention projections. Qwen’s 12,288-wide query projection packs two 256-wide vectors per head across 24 heads: a query and an output gate. I took only the query half, replicated K/V from the four grouped heads, and reused the 6,144-wide output projection.\n\nI tried layouts with 24 heads of width 256 and 48 heads of width 128, each with and without the inherited Q/K normalisation. The sweep covered layers 31 and 63, with 100 updates per layer and configuration. I used 48 heads of width 128 with the kernel’s own Q/K normalisation and no RoPE. It got 0.903 cosine and 0.816 aligned energy, versus 0.897 and 0.807 with the inherited norms at the same shape. That energy gap was inside the equivalence band, not a clear win."
+  },
+  "streaming": {
+    "heading": "Streaming frozen blocks",
+    "body": "The frozen blocks still had to move from host memory to the GPU. I swapped the pageable transfers and allocator-cache release inside the loop for two reusable pinned buffers and asynchronous prefetch. The trained replacement blocks stayed resident on the GPU. On the same 2,048-token training microbatch, time fell from 88.5 s to 6.94 s. An update took about 11.8 minutes before and 0.82 minutes after. Cross-entropy, KL, cosine loss and their weighted sum matched exactly on the parity check. This was a training throughput fix, not an inference speedup."
+  },
+  "eval": {
+    "heading": "Evaluation and data",
+    "body": "After the first data packet I scored the all-KDA load on the same letter-only slices: 12/34 on GPQA Diamond dev, 86/200 on HellaSwag, 142/200 on ARC-Easy and 128/200 on PIQA. After the second packet those counts were 8/34, 98/200, 153/200 and 134/200. Both the data mix and the amount of training changed, so I can't credit any difference to one source of data.\n\nFor the final A–E comparisons I kept the mixer weights fixed and restored different sets of the original softmax layers. I scored the answer letter with the highest logit after the answer prefix, not a generated explanation. The parent is a reference on those same matched slices, not a full-benchmark score."
+  },
+  "runtime": {
+    "heading": "Inference timings",
+    "body": "I timed inference for the Qwen parent and C, the layout that uses twelve KDA mixers. I did not time D. In the streamed setup, prefill went from 1,991 tok/s on the parent to 2,014 tok/s on C, and decode went from 0.659 tok/s to 0.656 tok/s. These runs were close; they don't show that the released D layout is faster. The cache comparison says how much memory the growing softmax KV component uses, not how long a request takes."
+  }
+}

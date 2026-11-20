@@ -1,0 +1,38 @@
+{
+  "dpd": {
+    "summary": "Built machine learning systems for parcel-volume forecasting, customer-retention scoring and chatbot serving at DPD UK.",
+    "body": "Forecasts at DPD have to account for the way parcel volume moves during events and holidays, with different patterns at different hubs. I worked on daily forecasts using recurrent models and event-aware lags rather than using the same lag around every event.\n\nI also worked on a model ensemble to flag customer accounts at risk of churn, giving retention teams a signal they could act on. My chatbot work focused on lowering serving cost while preserving tool use and reference context."
+  },
+  "daraz": {
+    "summary": "Worked on marketplace feed ranking, search query refinement and product discovery at Daraz.",
+    "body": "At Daraz I worked on the recommendations buyers see in their feeds, the way search handles queries and product discovery surfaces such as Trending Now and dMart. Feed ranking used models such as DeepFM and learning-to-rank to give us control over click, basket and order trade-offs.\n\nThe less visible work mattered too. I worked on removing harmful query rewrites, negative sampling, fallback recommendation logic and content-based retrieval for products without interaction history."
+  },
+  "dastgyr": {
+    "summary": "Implemented SWING collaborative filtering from scratch for the Top For You recommender used by Dastgyr’s B2B buyers.",
+    "body": "Dastgyr sells to businesses that tend to place repeat orders, so what buyers purchase together and what they return for are useful signals. I implemented SWING collaborative filtering from scratch for the Top For You module.\n\nThe point of the recommender was to use observed purchase patterns to suggest things worth putting in the basket. Other work looked at ways forecasting and out-of-stock reduction could fit into the roadmap."
+  },
+  "udacity": {
+    "summary": "Led AI Programming with Python sessions at Udacity.",
+    "body": "I led live sessions for Udacity’s AI Programming with Python programme. The teaching covered Python fundamentals and machine learning foundations.\n\nA lot of the work was making examples learners could run and helping them debug when their code did not behave as expected. The explanation needed to be small enough to use while they were still working in a notebook."
+  },
+  "sort-moments": {
+    "summary": "Sort Moments groups faces across event photos on your desktop, with manual review and no automatic cloud uploads.",
+    "body": "I built Sort Moments for event shoots where sorting thousands of photos and repeats by hand takes too long. It runs on the desktop and does face detection followed by clustering embeddings so that related photos can be grouped for review.\n\nRetinaFace detects faces, InsightFace creates embeddings and DirectML provides acceleration on supported machines. The grouping stays local instead of automatically uploading photos, and you can correct clusters yourself."
+  },
+  "neighbourfit": {
+    "summary": "NeighbourFit uses postcode, commute and amenity data to help you check a UK area before deciding whether to view a property.",
+    "body": "Property listings tell you about the flat, but the commute and what is nearby can be harder to get from a listing. NeighbourFit brings UK postcode and amenity context into the decision before you book a viewing.\n\nI built the location-aware backend with FastAPI and PostGIS and use Mapbox for the map. The summaries draw on their sources and flag thin data instead of treating a postcode as a verdict."
+  },
+  "weaveskip": {
+    "summary": "WeaveSkip turns one article into drafts for different social platforms, with a review step before publishing.",
+    "body": "After I finish an article, I have to turn it into something that fits the places I want to post. I built WeaveSkip so I can start from one piece and draft versions for different platforms.\n\nThe drafts stay in a review workflow before anything is published. The system uses queues for batches and provides previews and publishing controls so that creating a draft and sending it out are distinct steps."
+  },
+  "amkwen": {
+    "summary": "I trained replacements for Qwen’s softmax layers and compared what happens when different groups of the original layers are restored.",
+    "body": "Qwen 3.8 27B already mixes recurrent layers with softmax attention. I kept the parent model frozen and trained Kimi Delta Attention replacements for the original softmax slots, then compared layouts that put different groups of those original layers back.\n\nThe default layout reduces the cache that grows with context length but does not fully recover the original model’s four-key retrieval on my local tests. The released adapter needs the original Qwen model."
+  },
+  "amkemma": {
+    "summary": "AMKemma 3.2 Write is a local model for drafting and rewriting, released as a standalone text-only GGUF.",
+    "body": "AMKemma 3.2 Write is a text-only fine-tune of AMKemma 3.1 Write for writing and rewriting tasks. I trained a LoRA on a mix of direct-writing and rewrite examples. For rewrites, the input includes the rejected draft and the corrected request; the target is the chosen answer.\n\nThe release is a standalone Q8_0 GGUF with an embedded chat template for llama.cpp. The evaluation in the model card compares the BF16 models rather than benchmarking that quantized file."
+  }
+}

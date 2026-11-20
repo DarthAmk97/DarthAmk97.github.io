@@ -1,55 +1,32 @@
 # Maintaining the portfolio
 
-## Start the local dev site
+Static editorial site built into `dist/` with Node 24 (`scripts/build.mjs`) and zero runtime npm dependencies.
+
+## Commands
 
 ```powershell
-npm install
-npm run dev
+npm run build   # Generates dist/ from content/, site/, and scripts/
+npm run dev     # Builds dist/ and serves locally at http://127.0.0.1:4173/
+npm run check   # Runs scripts/check-publish.py dist
 ```
 
-Open the localhost URL Vite prints. Nothing deploys from this command.
+Nothing deploys from `npm run dev` or `npm run build`.
 
-## Edit Contributions without touching code
+## Content & Assets
 
-1. Open `/contributions` locally.
-2. Select **Edit contributions** at the bottom-left.
-3. Edit a page or add a written piece. Article blocks are ordered; use ↑ and ↓ to place text and images.
-4. Select **Save draft** to keep the draft in this browser.
-5. Select **Export JSON** before closing the browser or starting a new Codex chat.
+- `content/copy/` — editorial copy JSON files (`index-copy.json`, `final-copy.json`, `details-copy.json`, `models-extra-copy.json`).
+- `content/amkwen-evidence.json` — figure datasets for the AMKwen 3.8 27B write-up.
+- `content/contributions.json` — published contribution pieces and in-progress items rendered to `contributions.html` and `contribution-*.html`.
+- `content/blogPosts.js` — archived Navigating Noise posts rendered to `post-*.html`.
+- `site/` — static CSS (`common.css`, `edition.css`, `amkwen.css`, `amkwen-method.css`), `site/assets/` (fonts, portrait, logos, blog images, contribution figures), and `site/resume/` PDFs.
+- `scripts/build.mjs` — static page generator, legacy route redirect stubs, `.nojekyll`, and `404.html`.
 
-Drafts live only in browser `localStorage`. Production reads `src/content/contributions.json`.
+## Updating CV or Contributions
 
-## Ask Codex to promote a draft
-
-Attach the exported `contributions.json`, then ask:
-
-> Replace `src/content/contributions.json` with this approved local draft. Extract any embedded data-URL images into `public/assets/contributions`, update their paths, run the build, show me the local result, and do not merge or push to `main` until I approve.
-
-## Add ordinary images
-
-Put image files in `public/assets/contributions/`. Use paths such as:
-
-```text
-/assets/contributions/my-chart.png
-```
-
-Keep chart text readable on a phone. Add useful alt text in the content file.
-
-## Papers and blogs
-
-- Papers currently live in the `lovedPapers` array in `src/main.jsx`.
-- Mirrored writing lives in `src/blogPosts.js`.
-- Contributions are the first section moved to a plain content file. Move another section only when you actually need to edit it often; do not build a second CMS.
+1. Replace the PDFs in `site/resume/` and `site/assets/resume.pdf` (keeping `resume/Abdullah-Khawaja-Resume.pdf` as canonical).
+2. Update CV, work, or model data in `scripts/build.mjs` or `content/contributions.json`.
+3. Run `npm run build` and `npm run check`, then inspect locally via `npm run dev`.
 
 ## Publish
 
-GitHub Pages deploys only from `main` via `.github/workflows/deploy.yml`.
-
-Safe flow:
-
-1. Work on a `codex/...` branch.
-2. Run `npm run build`.
-3. Review the localhost site on desktop and mobile.
-4. Merge/push to `main` only after explicit approval.
-
-Never paste access tokens into content, source files, or chat. Revoke any token that has been shared accidentally.
+GitHub Pages deploys from `main` via `.github/workflows/deploy.yml`, which runs `npm run build`, verifies `dist/` with `python3 scripts/check-publish.py dist`, and uploads `dist/` as a Pages artifact.

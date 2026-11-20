@@ -1,0 +1,27 @@
+{
+  "bio": "I work on machine learning at DPD UK, where the problems include forecasting parcel volumes and working out which accounts are at risk of churn. Before that I worked on ranking and recommendations at Daraz. On the side I build tools and put out modified models and write-ups.",
+  "title": "Reducing Qwen 3.8 27B's KV-Cache, but how?",
+  "standfirst": "I trained Kimi Delta Attention replacements for Qwen 3.8 27B's softmax attention layers, then tried restoring different groups of the original layers.",
+  "sections": [
+    {
+      "heading": "Growing KV cache",
+      "body": "Qwen 3.8 27B was a hybrid model, which made it an interesting starting point. Of its 64 decoder layers, 48 use Gated DeltaNet with a fixed-size recurrent state, and 16 use grouped-query softmax attention. Those 16 layers keep appending keys and values as the context gets longer. I left the Gated DeltaNet layers alone and trained a Kimi Delta Attention (KDA) replacement for each of the softmax layers, with one 48 GB GPU. KDA has a fixed-size recurrent state, so replacing a softmax layer cuts the part of the cache that grows with context length. The work was figuring out which original layers to put back."
+    },
+    {
+      "heading": "Training the attention replacements",
+      "body": "First I froze the parent and only trained the sixteen new KDA mixers. I fit each mixer to the output of the original attention layer on isolated 512 token sequences. I used a layout of 48 heads of width 128, the kernel's query-key normalisation, and no RoPE. Once assembled, the mixers had to work on the student's own hidden states. The loss was 20% next-token cross-entropy, 20% temperature-scaled teacher KL, and 60% hidden-state cosine alignment.\n\nI ran 60 assembled updates at a sequence length of 2,048 tokens. The first attempt at 4,096 tokens ran out of memory. Instead of shortening sequences, I computed the logits and the cross-entropy and KL loss terms in 256-token chunks, without changing the objective. That let me run 100 updates at a sequence length of 4,096 tokens."
+    },
+    {
+      "heading": "Testing softmax layers",
+      "body": "I didn't train a new checkpoint for each configuration. All five loads reused the same fitted mixers. Load A swapped all sixteen softmax layers. B kept the earliest four original softmax layers, and C kept the latest four. C did better than B on all four matched short tests: GPQA Diamond 14/34 versus 9/34, HellaSwag 143/200 versus 113/200, ARC-Easy 196/200 versus 178/200, and PIQA 166/200 versus 137/200.\n\nD and E both kept eight of Qwen’s original softmax layers. D kept the later eight, while E kept eight spread across the model. The KV cache that grows with prompt length is the same size for both."
+    },
+    {
+      "heading": "Retrieval",
+      "body": "On a local four-key retrieval probe at a context length of 16K tokens, the version keeping the later eight softmax layers (D) got 6/10, the version with softmax layers spaced across the model (E) got 3/10, and the original Qwen got 10/10. In a separate draw for the same kind of test, D got 12/20 and the original model got 20/20.\n\nThe counts are from local RULER-style probes, not the official suite. The totals combine ten examples each for single-needle retrieval, four-key retrieval and variable tracking. At 8K tokens, D got 29/30, E got 27/30 and the parent got 30/30. At 16K tokens, the totals were 26/30 for D, 23/30 for E and 30/30 for the parent."
+    },
+    {
+      "heading": "KV cache savings",
+      "body": "With a sequence length of 4096, using BF16 and a batch size of one, the parent's growing softmax KV cache was 256 MiB. In D it was 128 MiB. D also has about 13 MiB of estimated KDA state. A shared 147.75 MiB of Gated DeltaNet state isn't included in either number. The result is half the growing KV cache, not half the VRAM. I measured inference throughput against the parent for C, not for D.\n\nI shipped D as the default because it cut the growing softmax cache and did better than the other replacements we tested on the local long-context totals. The parent still did better on four-key retrieval. I didn't run the planned continuation for D, so the release uses the existing mixers. The adapter contains sixteen BF16 KDA mixers and requires the original Qwen 3.8 27B as its base. The companion release quantises the mixers to INT8; it isn't a standalone model."
+    }
+  ]
+}

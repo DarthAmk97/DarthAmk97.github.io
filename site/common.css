@@ -1,0 +1,60 @@
+@font-face{font-family:Public Sans;src:url(assets/body.woff2) format('woff2');font-weight:400 750;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+:root{font-family:Public Sans,system-ui,sans-serif;font-synthesis:none;line-height:1.55}
+body{margin:0;color:var(--fg);background:var(--bg);padding-bottom:3rem}
+h1,h2,h3,p,figure{margin:0}
+a{color:inherit;text-underline-offset:.23em;text-decoration-thickness:.09em}
+img{max-width:100%;display:block}
+button,input{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+::selection{background:var(--accent);color:var(--bg)}
+[id]{scroll-margin-top:1.5rem}
+.skip{position:absolute;left:1rem;top:1rem;z-index:4;padding:.6rem 1rem;background:var(--bg);transform:translateY(-180%)}
+.skip:focus{transform:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.arrow{display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.12em}
+.probe-figure{--gap:clamp(3px,.4vw,6px);color:var(--figure-fg);background:var(--figure-bg);padding:clamp(1.05rem,3.5vw,2.65rem);font-size:.88rem;max-width:100%}
+.probe-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.55rem}
+.probe-title{font-weight:750;font-size:clamp(1rem,2.5vw,1.28rem);letter-spacing:-.03em}
+.probe-context{display:flex;align-items:center;gap:3px;padding:0;margin:0;border:0;min-width:0}
+.probe-context label{position:relative;display:grid;place-items:center;min-height:2.75rem;min-width:3.25rem;padding:.25rem .65rem;cursor:pointer;border:1px solid var(--figure-line);font-variant-numeric:tabular-nums}
+.probe-context label:hover{border-color:var(--figure-fg)}
+.probe-context label:has(:checked){background:var(--figure-control);color:var(--figure-bg);border-color:var(--figure-control);font-weight:750}
+.probe-context label:has(:focus-visible){outline:2px solid var(--figure-fg);outline-offset:3px}
+.probe-context input{position:absolute;width:1px;height:1px;opacity:0}
+.probe-axis,.probe-row{display:grid;grid-template-columns:minmax(4.5rem,8rem) minmax(0,1fr) 3.4rem;align-items:center;gap:.75rem}
+.probe-axis{font-size:.72rem;color:var(--figure-muted);margin-bottom:.55rem}
+.probe-axis>span:nth-child(2){display:flex;justify-content:space-between;gap:1rem}
+.probe-axis>span:last-child{text-align:right}
+.probe-row{padding:.5rem 0;border-top:1px solid var(--figure-line)}
+.probe-label{font-weight:690;line-height:1.16}
+.probe-slots{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:var(--gap)}
+.slot{height:clamp(1.55rem,4vw,2.5rem);display:block;border:1px solid var(--figure-swap);background:transparent}
+.slot.keep{border-color:var(--figure-keep);background:var(--figure-keep)}
+.probe-score{text-align:right;font-weight:750;font-variant-numeric:tabular-nums;font-size:1.05rem;letter-spacing:-.025em}
+.probe-score .at-8,.probe-figure:has(input[value='8']:checked) .at-16{display:none}
+.probe-figure:has(input[value='8']:checked) .at-8{display:inline}
+.probe-legend{display:flex;flex-wrap:wrap;column-gap:1.15rem;row-gap:.25rem;margin:.85rem 0 .5rem}
+.probe-legend span{display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem}
+.probe-legend .slot{width:.75rem;height:.75rem}
+.probe-figure figcaption{color:var(--figure-muted);font-size:.79rem;max-width:68ch}
+.prose p+p{margin-top:1em}
+.prose section+section{margin-top:2.6rem}
+.prose h2{margin-bottom:.55rem;text-wrap:balance}
+.prose figure,.prose details{margin-block:1.5rem}
+.prose a{color:var(--accent)}
+.prose details{border-block:1px solid var(--line);font-size:.88rem}
+.prose summary{cursor:pointer;padding:.75rem 0;min-height:2.75rem;font-weight:690}
+.table-scroll{overflow:auto;padding:0 2px .8rem}
+.table-scroll table{border-collapse:collapse;min-width:100%;font-size:.82rem;font-variant-numeric:tabular-nums;text-align:right}
+.table-scroll th,.table-scroll td{padding:.45rem .5rem;border-bottom:1px solid var(--line)}
+.table-scroll th:first-child{text-align:left}
+@media(max-width:600px){
+  .probe-head{margin-bottom:1.1rem}
+  .probe-axis,.probe-row{grid-template-columns:minmax(3.25rem,5.3rem) minmax(0,1fr) 2.45rem;gap:.4rem}
+  .probe-figure{font-size:.78rem;--gap:2px}
+  .probe-score{font-size:.88rem}
+  .probe-axis>span:nth-child(2){gap:.2rem}
+}
+@media(max-width:365px){.probe-axis span:nth-child(2) span:last-child{display:none}.probe-figure{padding-inline:.85rem}}
+@media print{body{padding:0}.skip{display:none}}
