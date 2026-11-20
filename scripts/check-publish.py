@@ -139,8 +139,15 @@ def check(target):
     assert set(json.loads(read(urljoin(home, DATA))[1])) == {"loss", "tokens", "cosine", "letter", "ruler", "cache"}, "Incomplete figure data"
     for old, dest in LEGACY.items():
         resolved, alias = page(urljoin(home, old))
-        assert alias.refresh and urljoin(resolved, alias.refresh) == urljoin(home, dest), f"Broken legacy route: {old}"
-        local_refs(resolved, alias.refs)
+        if alias.refresh:
+            assert urljoin(resolved, alias.refresh) == urljoin(home, dest), f"Broken legacy route: {old}"
+            local_refs(resolved, alias.refs)
+        else:
+            assert remote and f"{old}.html" == dest, f"Broken legacy route: {old}"
+            assert alias.raw == page(urljoin(home, dest))[1].raw, f"Legacy route content mismatch: {old}"
+            stub_resolved, stub = page(urljoin(home, old + "/"))
+            assert stub.refresh and urljoin(stub_resolved, stub.refresh) == urljoin(home, dest), f"Broken legacy stub: {old}/"
+            local_refs(stub_resolved, stub.refs)
 
     seeds = [home, article_url, urljoin(home, "models.html"), urljoin(home, "cv.html")] if remote else [urljoin(home, f.relative_to(root).as_posix()) for f in root.rglob("*.html")]
     for url in seeds:
