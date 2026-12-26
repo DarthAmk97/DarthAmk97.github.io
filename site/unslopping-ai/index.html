@@ -266,7 +266,7 @@
         <span class="sidenote"><strong>Detector Paradox:</strong> AMKemma 3.2 gets the lowest SlopBench (<code>7.0</code>) and highest GingerNut (<code>79.8%</code>), yet drops SlopShape <code>k=25</code> rarest-decile share to <code>7.3%</code> — <em>more</em> repetitive structurally than untouched Base Gemma (<code>11.3%</code>).</span>
         Standard post-training fixes syntax by running gradient descent on clean human prose. We trained two careful
         backpropagation writers on Gemma-4-E2B using rank-stabilized LoRA and adapted subword token-level unlikelihood
-        (<strong>AMKemma 3.1</strong> on <a href="https://huggingface.co/datasets/amkkk/AMKwen-3.0-Write-Corpus" target="_blank">110.9M FineWeb target tokens</a>; <strong>AMKemma 3.2</strong> stacked on <a href="https://huggingface.co/datasets/amkkk/AMKemma-3.2-Writing-Corpus" target="_blank">8,493
+        (<strong>AMKemma 3.1</strong> on <a href="https://huggingface.co/datasets/amkkk/AMKwen-3.0-Write-Corpus" target="_blank">110.9M FineWeb target tokens</a>; <strong>AMKemma 3.2</strong> stacked via <a href="https://arxiv.org/abs/2307.05695" target="_blank">ReLoRA</a> on <a href="https://huggingface.co/datasets/amkkk/AMKemma-3.2-Writing-Corpus" target="_blank">8,493
         editorial rewrite pairs</a>).
       </p>
       <p>
@@ -288,8 +288,8 @@
         tool-calling, and formatting trajectories:
       </p>
       <div class="eq-box">
-        ΔW* = argmin_ΔW  ‖ΔW A_proseᵀ − S_za‖_F²  +  λ_ctrl ‖ΔW G_ctrl^(1/2)‖_F²  +  λ_reg ‖ΔW‖_F²<br>
-        &nbsp;&nbsp;&nbsp;&nbsp;= S_za ( A_proseᵀ A_prose + λ_ctrl G_ctrl + λ_reg I )⁻¹
+        Δ<i>W</i><sup>*</sup> = argmin<sub>Δ<i>W</i></sub> &nbsp;‖Δ<i>W</i> <i>A</i><sub>prose</sub><sup>⊤</sup> − <i>S</i><sub>za</sub>‖<sub>F</sub><sup>2</sup> &nbsp;+&nbsp; λ<sub>ctrl</sub> ‖Δ<i>W</i> <i>G</i><sub>ctrl</sub><sup>1/2</sup>‖<sub>F</sub><sup>2</sup> &nbsp;+&nbsp; λ<sub>reg</sub> ‖Δ<i>W</i>‖<sub>F</sub><sup>2</sup><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <i>S</i><sub>za</sub> ( <i>A</i><sub>prose</sub><sup>⊤</sup> <i>A</i><sub>prose</sub> + λ<sub>ctrl</sub> <i>G</i><sub>ctrl</sub> + λ<sub>reg</sub> <i>I</i> )<sup>−1</sup>
       </div>
       <p>
         Getting WSP from crude embedding swaps to a generalist checkpoint that beats 18 frontier models took nine
@@ -644,6 +644,7 @@
         <li>Arditi, A., et al. (2024). <em>Refusal in Language Models Is Mediated by a Single Direction</em>. NeurIPS 2024, arXiv:2406.11717.</li>
         <li>Wollschläger, T., et al. (2025). <em>The Geometry of Refusal in LLMs: Concept Cones and Representational Independence</em>. arXiv:2502.17420.</li>
         <li>Welleck, S., et al. (2020). <em>Neural Text Generation with Unlikelihood Training</em>. ICLR 2020, arXiv:1908.04319.</li>
+        <li>Lialin, V., Muckatira, S., Shivagunde, N., &amp; Rumshisky, A. (2024). <em>ReLoRA: High-Rank Training Through Low-Rank Updates</em>. ICLR 2024, <a href="https://arxiv.org/abs/2307.05695" target="_blank">arXiv:2307.05695</a>.</li>
         <li>Rosmine (2026). <em>Fixing LLM Writing with Distribution Fine Tuning (DFT)</em>. Deft Research Note, <a href="https://deftwriting.com/research/distribution-fine-tuning" target="_blank">deftwriting.com/research/distribution-fine-tuning</a>.</li>
         <li>Xu, Y. E., et al. (2026). <em>Base Models Look Human To AI Detectors</em>. arXiv:2605.19516.</li>
         <li>Shan, Lee, &amp; Hao (2026). <em>The LLM Generation Footprint Across Models and Domains</em>. arXiv:2608.27855.</li>

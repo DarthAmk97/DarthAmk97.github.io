@@ -126,6 +126,35 @@
 .archive-prose pre{white-space:pre;overflow:auto;background:#e7ece8;padding:1rem;font-size:.9rem}
 .archive-prose blockquote{margin:1rem 0;border-left:3px solid var(--accent);padding:.2rem 0 .2rem 1rem}
 .archive-prose mark{background:#e5f1b8;color:var(--fg)}
+/* Living Essay reading mode for blog posts (mirrors UnSlopping AI typography) */
+body:has(.living-post){background:#fff;color:#141414;--bg:#fff;--fg:#141414;--muted:#515151;--line:#c6c6c6}
+.living-post{max-width:790px;margin-inline:auto;font:19px/1.62 Georgia,"Iowan Old Style","Times New Roman",serif;color:#141414}
+.living-post .reader-head{max-width:none;margin:clamp(2.2rem,5vw,3.8rem) 0 1.8rem}
+.living-post .back-link{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#515151;margin:0 0 1rem}
+.living-post .reader-head h1{font:normal clamp(38px,5.2vw,68px)/1.06 Georgia,"Iowan Old Style","Times New Roman",serif;letter-spacing:-.04em;max-width:none;color:#141414}
+.living-post .reader-deck{font:italic clamp(20px,2.1vw,27px)/1.35 Georgia,"Iowan Old Style","Times New Roman",serif;color:#343434;margin:12px 0 22px;max-width:none;letter-spacing:-.015em}
+.living-post .reader-byline{border-top:1px solid #141414;padding-top:16px;margin:0 0 28px;font:17px/1.5 Georgia,"Iowan Old Style","Times New Roman",serif;color:#515151}
+.living-post .archive-prose{max-width:none;margin:0;font:19px/1.62 Georgia,"Iowan Old Style","Times New Roman",serif;color:#141414}
+.living-post .archive-prose h2{font:normal 34px/1.16 Georgia,"Iowan Old Style","Times New Roman",serif;letter-spacing:-.025em;border-top:2px solid #141414;padding-top:20px;margin:56px 0 18px}
+.living-post .archive-prose :is(h3,h4,h5){font:normal 25px/1.22 Georgia,"Iowan Old Style","Times New Roman",serif;letter-spacing:-.02em;margin:38px 0 14px}
+.living-post .archive-prose p{margin:0 0 1.05em}
+.living-post .archive-prose a{color:#141414;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
+.living-post .archive-prose blockquote{margin:30px 0;padding:2px 0 2px 20px;border-left:3px solid #141414;font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#343434}
+.living-post .archive-prose blockquote p{margin:0}
+.living-post .archive-prose code{font:88%/1.48 Consolas,monospace}
+.living-post .archive-prose pre,.living-post .archive-prose .eq-box{white-space:pre-wrap;overflow:auto;background:#f4f4f4;padding:16px 18px;margin:24px 0;font:16px/1.58 Consolas,monospace;color:#141414}
+.living-post .archive-prose .eq-box{font:18px/1.65 Georgia,"Iowan Old Style","Times New Roman",serif;border-left:2px solid #141414}
+.living-post .archive-prose figure{margin:40px 0;border-top:1px solid #141414;padding:12px 0}
+.living-post .archive-prose figure img{border:0;width:100%;height:auto}
+.living-post .archive-prose figcaption{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#515151;margin-top:12px}
+.living-post .archive-prose table{width:100%;border-collapse:collapse;margin:28px 0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;text-align:left}
+.living-post .archive-prose th,.living-post .archive-prose td{border-bottom:1px solid #c6c6c6;padding:10px 12px 10px 0}
+.living-post .archive-prose th{border-block:1px solid #141414;font-weight:600}
+.living-post .archive-prose mark{background:#ececec;color:#141414;padding:0 3px}
+.living-post .archive-prose ul,.living-post .archive-prose ol{margin:0 0 1.15em;padding-left:1.35em}
+.living-post .archive-prose li{margin-bottom:.45em}
+.living-post .end-links{border-top:1px solid #c6c6c6;margin-top:44px;padding-top:16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#141414}
+@media(max-width:660px){.living-post,.living-post .archive-prose{font-size:17.5px;line-height:1.56}.living-post .archive-prose h2{font-size:28px;margin-top:40px}}
 .cv-role{font-size:1.12rem;margin-bottom:.3rem}
 .cv-role+.end-links{margin-bottom:1.25rem}
 .about-profile{display:grid;grid-template-columns:clamp(3.8rem,9vw,6rem) minmax(0,1fr);align-items:start;gap:1rem;max-width:67ch;margin-bottom:1.85rem}
