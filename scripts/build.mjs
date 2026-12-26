@@ -155,13 +155,17 @@ const publish = (file, title, tab, body) => writeFileSync(resolve(out, file), sh
 const articleTitle = e(copy.title).replace('KV-Cache', '<span class="no-wrap">KV-Cache</span>');
 const feature = `<a class="story-feature" href="amkwen.html"><div><h3>${articleTitle}</h3><p>${e(copy.standfirst)}</p><span class="story-action">Read the write-up ${arrow()}</span></div><div class="story-plate"><span class="story-plate-title">${cacheLabel}</span>${cacheRows.map(([name, mib], i) => `<div><span>${name}</span><span class="story-byte-track" aria-hidden="true"><i${i ? ' class="half"' : ''}></i></span><b>${mib} MiB</b></div>`).join('')}<span class="story-condition">BF16 · batch size 1</span></div></a>`;
 const row = (item, file) => `<li><a class="index-row${item.logo ? ' with-brand' : ''}" href="${file}#${item.id}">${item.logo ? brand(item.logo) : ''}<span><strong>${e(item.name)}</strong><span class="row-meta">${e(item.type)}</span></span>${arrow()}</a></li>`;
+const livingEssays = [
+  { url: 'unslopping-ai/index.html', title: 'UnSlopping AI: Writing Well and Human with AI', date: '26 Dec 2026' },
+];
+const allWriting = [...livingEssays, ...posts];
 const postList = list => `<ul class="index-list posts-list">${list.map(p => `<li><a href="${p.url}" class="index-row"><strong>${e(p.title)}</strong><span class="row-meta">${e(p.date)}</span>${arrow()}</a></li>`).join('')}</ul>`;
 const collection = (label, file, items) => `<section class="index-group"><h2><a href="${file}">${label}${arrow()}</a></h2><ul class="index-list">${items.map(i => row(i, file)).join('')}</ul></section>`;
 
 publish('index.html', '', '', `<div class="editorial-index"><header class="identity-rail"><img class="identity-photo" src="assets/portrait.png" alt="" width="80" height="80"><h1>Abdullah<br> Mujeeb Khawaja</h1><p class="identity-role">ML engineer</p><p class="identity-bio">${e(copy.bio)}</p><div class="identity-links">${link('GitHub', 'https://github.com/DarthAmk97')}${link('LinkedIn', 'https://linkedin.com/in/amkbelievesinml')}${link('X', 'https://x.com/beholdshinigami')}</div></header>
 <div class="index-main"><div class="work-columns">${collection('Company work', 'work.html', work.slice(0, 3))}${collection('Independent projects', 'projects.html', projects)}</div>
 <section class="index-group hub-group"><h2><a href="models.html"><img src="assets/logos/huggingface.png" alt="" width="29" height="29">Hugging Face${arrow()}</a></h2><ul class="index-list">${hubRows.map(i => row(i, 'models.html')).join('')}</ul></section>
-<section class="index-group writing-group"><h2><a href="writing.html">Writing${arrow()}</a></h2>${feature}${postList(posts.slice(0, 2))}</section></div></div>`);
+<section class="index-group writing-group"><h2><a href="writing.html">Writing${arrow()}</a></h2>${feature}${postList(allWriting.slice(0, 3))}</section></div></div>`);
 
 const pageHead = (title, logo = '') => `<header class="catalog-head">${logo}<h1>${e(title)}</h1></header>`;
 const detail = (item, heading = 'h2') => {
@@ -171,7 +175,7 @@ const detail = (item, heading = 'h2') => {
 publish('work.html', 'Work', 'work.html', `<div class="catalog">${pageHead('Company work')}${work.map(i => detail(i)).join('')}</div>`);
 publish('projects.html', 'Projects', 'projects.html', `<div class="catalog">${pageHead('Independent projects')}${projects.map(i => detail(i)).join('')}</div>`);
 publish('models.html', 'Hugging Face', 'models.html', `<div class="catalog">${pageHead('Hugging Face', brand('huggingface.png', 'hf-mark'))}<div class="catalog-links">${link('@amkkk on Hugging Face', hub)}</div><div class="model-group" id="models-adapters"><h2>Models and adapters</h2>${models.map(i => detail(i, 'h3')).join('')}</div><div class="model-group" id="datasets"><h2>Datasets</h2>${datasets.map(i => detail(i, 'h3')).join('')}</div><div class="model-group" id="competitions"><h2>Competitions and open reproductions</h2>${competitions.map(i => detail(i, 'h3')).join('')}</div></div>`);
-publish('writing.html', 'Writing', 'writing.html', `<div class="catalog">${pageHead('Writing')}${feature}${postList(posts)}</div>`);
+publish('writing.html', 'Writing', 'writing.html', `<div class="catalog">${pageHead('Writing')}${feature}${postList(allWriting)}</div>`);
 
 const postHead = (title, deck = '', date = '') => `<header class="reader-head${date ? ' archive-head' : ''}"><a class="back-link" href="writing.html">All writing</a><h1>${title === copy.title ? articleTitle : e(title)}</h1>${deck ? `<p class="reader-deck">${e(deck)}</p>` : ''}<p class="reader-byline">${siteName}${date ? ` · ${e(date)}` : ''}</p></header>`;
 const evidenceToc = [['why', 'Motivation'], ['training', 'Training'], ['eval', 'Evaluation'], ['placement', 'Layer placement'], ['retrieval', 'Retrieval'], ['runtime', 'Parent vs C timings'], ['cache', 'Why D was shipped'], ['sources', 'Sources and data']];

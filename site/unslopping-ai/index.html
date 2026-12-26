@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UnSlopping AI: Writing Well and Human with AI</title>
+  
+  <style>
+    :root {
+      --ink:#141414; --muted:#515151; --slate:#343434; --rule:#c6c6c6; --rule-strong:#777;
+      --bg:#fff; --bg-warm:#f5f5f5; --card:white; --teal:#141414; --indigo:#141414;
+      --crimson:#141414; --ochre:#141414; --terra:#141414;
+      --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+      --mono:Consolas,monospace;
+    }
+    * { box-sizing:border-box; min-width:0 }
+    body { margin:0; color:var(--ink); background:white; font:19px/1.62 var(--serif); overflow-wrap:anywhere }
+    .layout { width:min(1340px,94%); margin:0 auto; display:grid; grid-template-columns:220px minmax(0,790px) 210px; gap:4%; padding:56px 0 120px }
+    .toc-rail { position:sticky; top:24px; height:fit-content; max-height:93vh; overflow:auto; font:15px/1.32 var(--sans); margin-top:6px }
+    .toc-title { list-style:none; border-top:2px solid; padding:12px 0; font-weight:600 }
+    .toc-title::after { content:"−"; float:right }
+    details:not([open])>.toc-title::after { content:"+" }
+    a { color:inherit; text-underline-offset:.22em }
+    .toc-rail a { display:block; padding:7px 0; color:var(--slate); text-decoration:none }
+    .toc-rail a.sub { color:var(--muted); padding-left:18px }
+    .toc-rail a.active,.toc-rail a:hover { color:black; text-decoration:underline }
+    .progress-bar { position:fixed; left:0; top:0; height:3px; width:0; background:black; z-index:2 }
+    h1,h2,h3,.widget-title { font:normal 38px/1.14 var(--serif); letter-spacing:-.025em; text-wrap:balance }
+    h1 { font-size:clamp(42px,6vw,86px); margin:0; line-height:1.05; letter-spacing:-.05em }
+    .subtitle { font:italic clamp(22px,2.35vw,33px)/1.3 var(--serif); margin:8px 0 26px; letter-spacing:-.02em }
+    .byline { border-top:1px solid; margin:0 0 30px; padding-top:20px; font:21px/1.5 var(--serif); max-width:67ch }
+    h2 { border-top:2px solid; padding-top:20px; margin:68px 0 20px }
+    h3 { font-size:28px; margin:44px 0 16px }
+    h2,h3,.widget,figure { scroll-margin-top:20px }
+    p { margin:0 0 1.05em }
+    code,.cli-box { font:90%/1.48 var(--mono) }
+    .cli-box,.eq-box { white-space:pre-wrap; overflow:auto; background:#f4f4f4; padding:16px; margin:24px 0; font:16px/1.55 var(--mono) }
+    .sidenote-anchor { position:relative }
+    .sidenote { position:absolute; top:0; left:106%; width:24%; border-top:1px solid; padding:12px 0; color:var(--muted); font:15px/1.52 var(--sans) }
+    .callout { margin:32px 0; padding:0 0 0 20px; border-left:3px solid; font:17px/1.55 var(--sans) }
+    .callout-kicker,.pane-tag,.widget-kicker { display:block; font:600 15px/1.45 var(--sans); margin-bottom:8px }
+    .widget { margin:36px 0; padding:22px 0; border-block:1px solid; font:16px/1.5 var(--sans); font-variant-numeric:tabular-nums }
+    .widget-head,.controls-row,.arch-flow,.pane-foot { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 18px }
+    .widget-head,.pane-foot { justify-content:space-between }
+    .widget-title { font-size:30px }
+    .widget-head>div { flex-wrap:wrap }
+    .widget [style*="font-size:1"] { font-size:15px!important }
+    .widget [style*="display:grid"] { grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))!important }
+    .widget [style*="border-radius"] { border-radius:0!important }
+    button,select,summary { font:inherit; color:inherit; cursor:pointer; min-height:44px; max-width:100%; touch-action:manipulation }
+    select,button { background:white; border:1px solid #909090; border-radius:0; padding:7px 12px; font-size:16px }
+    select { text-overflow:ellipsis }
+    label { min-height:44px; cursor:pointer; display:inline-flex; gap:6px; align-items:center }
+    input { accent-color:black; min-height:22px; min-width:22px }
+    input[type=range] { min-height:44px; width:100% }
+    :focus-visible { outline:3px double; outline-offset:3px }
+    button:hover { background:#eee }
+    button.active,button.active-wall { background:#141414; color:white; border-color:#141414 }
+    .video-wrap { border:1px solid var(--rule) }
+    video { display:block; width:100%; aspect-ratio:16/9; background:white }
+    .film { margin:0 0 28px; font:16px/1.4 var(--sans) }
+    .chapter-bar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 25px }
+    .chap-btn { padding:8px 0; text-align:left; border:0; border-top:1px solid var(--rule) }
+    .chap-btn time { display:inline-block; width:55px; color:var(--muted); font-variant-numeric:tabular-nums }
+    summary { padding:12px 0 }
+    .diff-grid,.kpi-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin:14px 0 }
+    .prose-pane { border-top:1px solid; padding-top:10px; display:flex; flex-direction:column; justify-content:space-between }
+    .prose-body { font:17px/1.55 var(--serif); white-space:pre-wrap; max-height:435px; overflow:auto; scrollbar-width:thin; padding-right:10px }
+    .pane-foot { border-top:1px solid var(--rule); margin:14px 0 0; padding-top:8px; font-size:15px }
+    .slop-hl { background:#e5e5e5; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px }
+    .kpi-grid { grid-template-columns:repeat(4,1fr) }
+    .kpi-box { padding:10px 0; border-top:1px solid }
+    .kpi-lbl,.kpi-sub,.refs { font:15px/1.45 var(--sans); color:var(--muted) }
+    .kpi-val { font:32px/1.5 var(--serif) }
+    .arch-flow { margin-top:16px; font-size:15px }
+    .arch-node { padding:5px 7px; border-bottom:2px solid }
+    .arch-node.edit { background:#171717; color:white }
+    .arch-node.shield { border-bottom-style:dashed }
+    .arch-node.wall { border-bottom:4px double }
+    .essay-tbl { display:block; max-width:100%; overflow:auto; font:15px/1.4 var(--sans); font-variant-numeric:tabular-nums; border-collapse:collapse; margin:24px 0; text-align:left }
+    th,td { border-bottom:1px solid var(--rule); padding:10px 12px 10px 0; white-space:nowrap }
+    th { border-block:1px solid }
+    td:first-child { position:sticky; left:0; background:white; min-width:130px; max-width:180px; white-space:normal }
+    .essay-fig { margin:44px 0; border-top:1px solid; padding:12px 0 }
+    .enlarge { width:100%; display:block; padding:0; border:0; cursor:zoom-in }
+    .enlarge img { width:100%; display:block }
+    .panels { display:none }
+    @media(max-width:760px) {
+      .enlarge img { display:none }
+      .panels { display:grid; gap:20px; text-align:left; font:16px/1.45 var(--sans) }
+      .panels svg { width:100%; height:auto; display:block }
+      .paired { display:grid; grid-template-columns:318fr 566fr }
+      .essay-fig { display:flex; flex-direction:column-reverse; gap:16px }
+      figcaption { margin:0 }
+      .panels::after { content:"Open the full figure"; text-decoration:underline; color:#515151; padding-block:10px }
+    }
+    figcaption { font:16px/1.45 var(--sans); margin-top:12px }
+    dialog { border:0; padding:0; max-width:98vw; max-height:98dvh; width:min(1400px,98vw); background:white }
+    dialog::backdrop { background:#141414ce }
+    dialog form { display:flex; justify-content:space-between; align-items:center; padding:6px 14px; border-bottom:1px solid var(--rule); font:16px var(--sans) }
+    .zoom { overflow:auto; max-height:calc(97dvh - 64px) }
+    .zoom img { display:block; width:max(100%,1050px) }
+    .refs { font-size:16px; padding-left:23px }
+    .refs li { margin-bottom:12px }
+    @media(max-width:1200px) {
+      .layout { display:block; width:min(90%,760px); padding-top:36px }
+      .toc-rail { position:static; margin:0 0 22px; max-height:none; font-size:16px }
+      .toc-title { border-top:0; border-bottom:1px solid; padding-top:0; min-height:44px }
+      .toc-rail a { padding-block:12px }
+      .layout { padding-top:20px }
+      .sidenote-anchor { display:flow-root }
+      .sidenote { display:block; position:static; width:100%; border-top:0; border-bottom:1px solid var(--rule); margin-bottom:20px }
+    }
+    @media(max-width:660px) {
+      body { font-size:18px; line-height:1.54 }
+      h1 { font-size:11.8vw }
+      h2 { font-size:30px; margin-top:42px }
+      .byline { font-size:18px; margin-bottom:23px }
+      .subtitle { font-size:max(18px,5.7vw); margin-bottom:20px }
+      .diff-grid,.chapter-bar { grid-template-columns:1fr }
+      .kpi-grid { grid-template-columns:repeat(2,1fr) }
+      .controls-row select { width:100%; flex:auto!important }
+      .widget-head,.arch-flow { align-items:stretch; flex-direction:column }
+      .arch-arrow { align-self:center; transform:rotate(90deg) }
+      .arch-node { text-align:center }
+      video { aspect-ratio:4/5 }
+      #specModeBadge { margin:0 }
+      .widget-title { font-size:26px }
+      .widget [style*="display:flex"] { flex-wrap:wrap }
+      td:first-child { max-width:126px; min-width:114px }
+    }
+  </style>
+
+</head>
+<body>
+  <div class="progress-bar" id="readProg"></div>
+
+  <div class="layout">
+    <nav class="toc-rail" aria-label="Essay Contents">
+      <details open><summary class="toc-title">Contents</summary>
+      <a href="#sec-intro">The writing</a>
+      <a href="#sec-specimens" class="sub">Examples</a>
+      <a href="#sec-cones">Activation cones</a>
+      <a href="#sec-backprop">Backpropagation</a>
+      <a href="#sec-wsp">Editing Gemma</a>
+      <a href="#sec-era-lab" class="sub">Nine stages</a>
+      <a href="#sec-plato">Pure Plato’s Key</a>
+      <a href="#sec-frontier" class="sub">Compare models</a>
+      <a href="#sec-arch-lab" class="sub">Architecture tests</a>
+      <a href="#sec-thinking">Thinking on</a>
+      <a href="#sec-walls">Transfer limits</a>
+      <a href="#sec-nanbeige" class="sub">Looped layers</a>
+      <a href="#sec-moe" class="sub">Sparse experts</a>
+      <a href="#sec-takeaway">Results and code</a>
+      <a href="#sec-gallery">Figures</a>
+      <a href="#sec-refs">References</a>
+      </details>
+    </nav>
+
+    <article>
+      <h1 class="essay-title">UnSlopping AI</h1>
+      <p class="subtitle">Writing Well and Human with AI</p>
+      <p class="byline">Ask a model to rewrite an abstract and it often starts by telling you how it plans to rewrite it. We edited Gemma’s weights to see what it would take to get straight to the abstract.</p>
+
+      
+      <div class="film" id="demo-video">
+        <div class="video-wrap">
+          <video id="demoVid" controls playsinline preload="metadata" aria-label="UnSlopping AI. A 75-second comparison of model outputs and transfer results.">
+            <source media="(max-width:660px)" src="assets/UnSlopping_AI_Mobile.mp4" type="video/mp4">
+            <source src="assets/UnSlopping_AI_Demo_1080p.mp4" type="video/mp4">
+          </video>
+        </div>
+        <details>
+          <summary>Film chapters · 1:15</summary>
+          <div class="chapter-bar">
+            <button class="chap-btn" onclick="jumpVid(0)"><time>0:00</time>The abstract</button>
+            <button class="chap-btn" onclick="jumpVid(9)"><time>0:09</time>Editing Gemma</button>
+            <button class="chap-btn" onclick="jumpVid(18)"><time>0:18</time>The apostrophe</button>
+            <button class="chap-btn" onclick="jumpVid(28)"><time>0:28</time>Transferring the edit</button>
+            <button class="chap-btn" onclick="jumpVid(36)"><time>0:36</time>EditLens</button>
+            <button class="chap-btn" onclick="jumpVid(45)"><time>0:45</time>Nine models</button>
+            <button class="chap-btn" onclick="jumpVid(53)"><time>0:53</time>Unfinished answers</button>
+            <button class="chap-btn" onclick="jumpVid(60)"><time>1:00</time>Two limits</button>
+          </div>
+        </details>
+      </div>
+
+
+      <h2 id="sec-intro">1. What gives the writing away?</h2>
+      <p class="sidenote-anchor">
+        <span class="sidenote"><strong>Human references:</strong> Measured across held-out arXiv &amp; external essays (<code>H2 JSD = 0.04771</code>, <code>n=256</code>), FineWeb passages (<code>Self-BLEU = 0.33252</code>), and 260 multi-genre docs (<code>GingerNut P(H) = 87.24%</code>, unseen <code>EditLens-3B Flag = 5.00%</code>).</span>
+        Anyone who reads a lot of LLM output recognizes the house voice within half a paragraph. On the surface, it is
+        loud and mechanical: eager assistant prefaces (<em>"Here are a few ways to rephrase..."</em>), unprompted
+        <code>### Option 1</code> headers, reflexive bolding on every topic sentence, tidy three-item bullet lists, and
+        stock words like <em>delve</em>, <em>multifaceted</em>, and <em>profound transformation</em>.
+      </p>
+      <p>
+        Strip every single one of those tells away, though, and something surprising happens: statistical AI detectors
+        still catch the prose easily. Underneath the visible clichés sits a second, quieter signature — post-trained
+        chat models compress their vocabulary tails and recycle the same handful of paragraph blueprints over and over.
+        On untouched <code>google/gemma-4-E2B-it</code>, base outputs score <strong>31.1</strong> on Official SlopBench
+        and get flagged <strong>91.7%</strong> of the time by an unseen <code>EditLens-3B</code> detector.
+      </p>
+      <p>
+        Below are 13 examples from the evaluation, including two cases where the transfer failed.
+      </p>
+
+      <!-- WIDGET 1: LIVE SLOP DIFF & SPECIMEN INSPECTOR -->
+      <div class="widget" id="sec-specimens">
+        <div class="widget-head">
+          <div>
+            <div class="widget-title">Two answers to one prompt</div>
+          </div>
+          <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="chkHighlight" checked onchange="renderSpecimen()"> Mark common tells
+          </label>
+        </div>
+        <div class="controls-row">
+          <select aria-label="Writing sample" id="specSelect" class="sel" onchange="renderSpecimen()" style="flex:1;min-width:260px;"></select>
+          <span id="specModeBadge" class="pane-tag plato" style="margin:0;"></span>
+        </div>
+        <div id="specPrompt" style="font-size:13.5px;color:var(--muted,var(--muted-foreground));margin-bottom:12px;font-family:Consolas,monospace;"></div>
+        <div class="diff-grid">
+          <div class="prose-pane">
+            <div>
+              <span class="pane-tag base">Before · excerpt</span>
+              <div class="prose-body" id="specBase"></div>
+            </div>
+            <div class="pane-foot" id="specBaseFoot"></div>
+          </div>
+          <div class="prose-pane after" id="specAfterPane">
+            <div>
+              <span class="pane-tag plato" id="specAfterTag">After · Pure Plato’s Key</span>
+              <div class="prose-body" id="specAfter"></div>
+            </div>
+            <div class="pane-foot" id="specAfterFoot"></div>
+          </div>
+        </div>
+        <div id="specNote" style="margin-top:12px;font-size:13.5px;color:var(--slate,var(--muted-foreground));line-height:1.5;"></div>
+      </div>
+
+      <h2 id="sec-cones">2. Changing word choice</h2>
+      <p class="sidenote-anchor">
+        <span class="sidenote"><strong>514 Sweeps, 5,000 Blind Pairs:</strong> Cone ablation beats dose-matched random subspaces on MMD across all five frozen architectures (<code>p = 0.0005</code>), yet loses blind pairwise taste checks everywhere (<code>0.343–0.490</code>).</span>
+        If refusal in LLMs can be mediated by a single direction or a low-rank concept cone, can we simply project out
+        "AI voice" at inference time? We built <code>AblationWriting</code> to test this cleanly across five architectures
+        (<code>Gemma-4-E2B</code>, <code>Llama-3.2-1B</code>, <code>OLMo-2-1B</code>, <code>Qwen3.5-0.8B</code>, and
+        <code>Qwen3.5-2B</code>), scrubbing an 8-contrast protection subspace (JSON, brevity, math, refusal) and clamping
+        only the positive cone on generated tokens.
+      </p>
+      <div class="eq-box">
+        B_clean = orth[ (I − ρ P Pᵀ) B_raw ]  &nbsp;→&nbsp;  h_l' = h_l − α · B_clean · max( B_cleanᵀ (h_l − μ_H), 0 )   (for t &gt; T_prompt)
+      </div>
+      <p>
+        The geometry worked — and the prose still failed. Cone clamping pulled mean word lengths steadily down toward
+        human averages across 17 of 25 domain cells and beat random subspaces on kernel MMD. Yet blind judges rejected
+        cone-ablated text across every single model (win shares <strong>0.34–0.49</strong>, noting <em>"truer, but uglier"</em>
+        as grammar rationales went <code>16:72</code> against it). On Gemma-4-E2B, SlopBench barely budged from 31.1 to
+        <strong>26.9</strong>, leaving 1,362 bold markers untouched. Linear activation hooks nudge average word choice,
+        not multi-token syntactic habits.
+      </p>
+
+      <h2 id="sec-backprop">3. What backpropagation cost</h2>
+      <p class="sidenote-anchor">
+        <span class="sidenote"><strong>Detector Paradox:</strong> AMKemma 3.2 gets the lowest SlopBench (<code>7.0</code>) and highest GingerNut (<code>79.8%</code>), yet drops SlopShape <code>k=25</code> rarest-decile share to <code>7.3%</code> — <em>more</em> repetitive structurally than untouched Base Gemma (<code>11.3%</code>).</span>
+        Standard post-training fixes syntax by running gradient descent on clean human prose. We trained two careful
+        backpropagation writers on Gemma-4-E2B using rank-stabilized LoRA and adapted subword token-level unlikelihood
+        (<strong>AMKemma 3.1</strong> on <a href="https://huggingface.co/datasets/amkkk/AMKwen-3.0-Write-Corpus" target="_blank">110.9M FineWeb target tokens</a>; <strong>AMKemma 3.2</strong> stacked on <a href="https://huggingface.co/datasets/amkkk/AMKemma-3.2-Writing-Corpus" target="_blank">8,493
+        editorial rewrite pairs</a>).
+      </p>
+      <p>
+        On surface writing metrics alone, backprop looked victorious: Official SlopBench fell from 31.1 down to
+        <strong>11.5</strong> (3.1) and <strong>7.0</strong> (3.2). Then we ran the full nine-suite audit. Both models
+        shed <strong>4.2–4.9 points on MMLU</strong>, <strong>5.8–7.7 points on ARC</strong>, <strong>10 points on safety</strong>,
+        and a catastrophic <strong>27.5–28.3 percentage points on IFEval</strong>. Worse, extreme-length OOD tests broke
+        completely: AMKemma 3.1 collapsed entire book chapters into one unbroken paragraph, while AMKemma 3.2 slammed into
+        the 16,384-token limit on <strong>83.3%</strong> of book chapters with 21.7% 4-gram looping. Unconstrained
+        gradient updates erase chat slop by turning a generalist assistant into a fragile single-purpose writer.
+      </p>
+
+      <h2 id="sec-wsp">4. Editing Gemma’s weights</h2>
+      <p>
+        Inspired by Rikiya Takehi et al.'s <em>Weight-Space Programming</em>, we threw away <code>.backward()</code>
+        and optimizers completely. Every pass of <code>wsp-gemma-v1</code> ran inside <code>@torch.inference_mode()</code>,
+        solving closed-form Woodbury updates that push on-policy prose activations toward human H2/FineWeb log-odds while
+        explicitly locking a multi-domain control Gram matrix <code>G_ctrl</code> harvested over 104 untouched base math,
+        tool-calling, and formatting trajectories:
+      </p>
+      <div class="eq-box">
+        ΔW* = argmin_ΔW  ‖ΔW A_proseᵀ − S_za‖_F²  +  λ_ctrl ‖ΔW G_ctrl^(1/2)‖_F²  +  λ_reg ‖ΔW‖_F²<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;= S_za ( A_proseᵀ A_prose + λ_ctrl G_ctrl + λ_reg I )⁻¹
+      </div>
+      <p>
+        Getting WSP from crude embedding swaps to a generalist checkpoint that beats 18 frontier models took nine
+        iterative eras across 370 logged runs. Scrub through the timeline below to watch how each bottleneck — ending
+        with a <strong>5,387× signal decay</strong> across layers 15–24 fixed by an analytical
+        <code>MLP + PLE + Skip</code> pullback — gave way.
+      </p>
+
+      <!-- WIDGET 2: INTERACTIVE 9-ERA WSP SCRUBBER -->
+      <div class="widget" id="sec-era-lab">
+        <div class="widget-head">
+          <div>
+            <div class="widget-title">What changed at each stage?</div>
+          </div>
+          <span id="eraBadge" class="pane-tag plato" style="margin:0;">Era 9 · AMKemma 3.3</span>
+        </div>
+        <div class="controls-row" id="eraBtns"></div>
+        <input type="range" aria-label="Stage" id="eraSlider" min="0" max="6" value="6" oninput="setEra(Number(this.value))" style="width:100%;accent-color:#202020;margin-bottom:14px;cursor:pointer;">
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-lbl">Edited Params</div><div class="kpi-val" id="ePct">15.24%</div><div class="kpi-sub" id="eCoords">780.99M / 5.12B</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">SlopBench (↓)</div><div class="kpi-val" id="eSb">9.4</div><div class="kpi-sub">Base: 31.1 · Best Frontier: 21.1</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">H2 Unigram JSD (↓)</div><div class="kpi-val" id="eJsd">0.042</div><div class="kpi-sub">Human floor: 0.0477</div></div>
+          <div class="kpi-box"><div class="kpi-lbl">SlopShape k=25 (↑)</div><div class="kpi-val" id="eK25">0.521</div><div class="kpi-sub">Human: 0.567 (12% top-10)</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13.8px;margin-top:8px;">
+          <div style="padding:12px 14px;border-radius:10px;border:1px solid var(--rule,var(--border));background:var(--bg,var(--background));">
+            <div style="font-family:Consolas,monospace;font-size:11px;font-weight:700;color:#202020;text-transform:uppercase;">Change</div>
+            <div id="eMech" style="margin-top:5px;font-weight:600;"></div>
+            <div id="eGain" style="margin-top:6px;color:var(--slate,var(--muted-foreground));"></div>
+          </div>
+          <div style="padding:12px 14px;border-radius:10px;border:1px solid var(--rule,var(--border));background:var(--bg,var(--background));">
+            <div style="font-family:Consolas,monospace;font-size:11px;font-weight:700;color:#202020;text-transform:uppercase;">Limitation</div>
+            <div id="eFail" style="margin-top:5px;color:var(--slate,var(--muted-foreground));"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <span class="callout-kicker">Reasoning length after the edit</span>
+        Every single WSP edit was calibrated strictly on <em>Thinking-OFF</em> prose across 105 trunk tensors
+        (87.2% late MLP, 0% vision/audio/norms). Yet when we flipped <code>enable_thinking=True</code> across 724
+        reasoning queries, average chain-of-thought length shrank by <strong>11.9%</strong> (442 to 390 tokens; −22% on
+        GSM8K, −21% on IFEval), post-thinking GingerNut jumped from <code>4.7%</code> to <code>63.2%</code>, and unseen
+        EditLens-3B plummeted from <code>97.5%</code> to <code>15.0%</code> with zero bold or em-dash leaks.
+      </div>
+
+      <h2 id="sec-plato">5. Transferring the edit</h2>
+      <p class="sidenote-anchor">
+        <span class="sidenote"><strong>Why Hidden-State Procrustes Stalled:</strong> Fitting 1,228 calibration tokens directly into 12,288-wide student MLPs is <code>10×</code> underdetermined, and safety tapers threw away <code>&gt;97%</code> of Gemma's layer-34 style energy.</span>
+        Running 370 WSP passes for every new model family is impractical, and LoRA diffs cannot cross incompatible
+        vocabularies, norm layouts, or layer counts. Inspired by Cheng et al.'s <em>Plato's Key</em> and ROSETTA's
+        curved-manifold geometry, we built <strong>Pure Plato's Key</strong>: instead of splicing donor
+        hidden states at inference time or matching underdetermined latent subspaces, we extract only the teacher's
+        <em>next-token probability difference</em> (<code>log p_3.3 − log p_base</code>) over 384 context anchors, map
+        it across arbitrary student tokenizers via <code>VocabBridge</code> (shielding EOS, JSON, math, and
+        <code>&lt;think&gt;</code> tokens), and pull the residual analytically back through the student's native output
+        head, exact RMSNorm curvature, and SwiGLU gates into control-locked Woodbury solves.
+      </p>
+
+      <details class="derive">
+        <summary>Pullback equations</summary>
+        <div class="eq-box" style="margin:10px 0 0;">
+          1. Cross-Tokenizer Target:  q*(y | x_&lt;t) = softmax( log q_0(y | x_&lt;t) + α_diff · δ_bridge(y | x_&lt;t) )<br>
+          2. Curved RMSNorm Tangent:  J_RMSNorm(h, γ)ᵀ g = (1 / rms(h)) · [ γ ⊙ g − (h / (d · rms(h)²)) ⟨h, γ ⊙ g⟩ ]<br>
+          3. Depth-Kind Normalization: s_kind = target_op_norm / max_l ( ‖ΔW_l*‖_2 / ‖W_l‖_2 · d_l ),  d_l ∈ [0.25, 1.85]
+        </div>
+      </details>
+
+      <p>
+        Explore all nine passing models across Thinking-OFF and Thinking-ON in the interactive frontier chart below.
+        Toggle the axes, turn on Frobenius-matched Haar random controls, and click any model bubble for its complete
+        verified receipt.
+      </p>
+
+      <!-- WIDGET 3: INTERACTIVE WRITING-WELL VS WRITING-HUMAN FRONTIER EXPLORER -->
+      <div class="widget" id="sec-frontier">
+        <div class="widget-head">
+          <div>
+            <div class="widget-title">Compare the models</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="pill-btn active" id="btnModeOff" onclick="setFrontierMode('off')">Thinking off</button>
+            <button class="pill-btn" id="btnModeOn" onclick="setFrontierMode('on')">Thinking on</button>
+          </div>
+        </div>
+        <div class="controls-row">
+          <span style="font-size:12.5px;font-weight:700;color:var(--muted,var(--muted-foreground));">X-Axis:</span>
+          <select aria-label="Horizontal axis" id="xAxisSel" class="sel" onchange="renderFrontier()">
+            <option value="mmlu">MMLU Accuracy (% ↑)</option>
+            <option value="bfcl">BFCL Tool Calling (% ↑)</option>
+            <option value="gsm">GSM8K Math (% ↑)</option>
+          </select>
+          <span style="font-size:12.5px;font-weight:700;color:var(--muted,var(--muted-foreground));">Y-Axis:</span>
+          <select aria-label="Vertical axis" id="yAxisSel" class="sel" onchange="renderFrontier()">
+            <option value="el">EditLens flag rate (%)</option>
+            <option value="gn">GingerNut P(human) (%)</option>
+          </select>
+          <label style="font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;margin-left:auto;">
+            <input type="checkbox" id="chkBaseVec" checked onchange="renderFrontier()"> Show base detector score
+          </label>
+        </div>
+        <label for="pointSelect">Model</label> <select id="pointSelect" onchange="selectFrontier(this.value)"></select>
+        <svg id="frontierSvg" role="img" style="width:100%;height:auto;display:block;margin:16px 0"></svg>
+        <div id="frontierDetail" aria-live="polite" style="padding:14px 0;border-top:1px solid"></div>
+      </div>
+
+      <h3>Comparing architectures</h3>
+      <p>
+        The single biggest engineering lesson of Pure Plato v4 is that the naive "Master Key" assumption fails the moment
+        you cross architecture boundaries. Every model family broke along its own structural seam — and every seam yielded
+        to a clean mechanistic fix, right up until we hit two hard walls. Click any of the eight architecture classes
+        below to inspect what broke, what gets edited versus shielded, and how the Haar random control behaved.
+      </p>
+
+      <!-- WIDGET 4: ARCHITECTURE FAULT-LINE & BOUNDARY LAB -->
+      <div class="widget" id="sec-arch-lab">
+        <div class="widget-head">
+          <div>
+            <div class="widget-title">What broke on each architecture?</div>
+          </div>
+          <span id="archStatusBadge" class="pane-tag plato" style="margin:0;">PASSED · 8/8</span>
+        </div>
+        <div class="controls-row" id="archTabs"></div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;">
+          <div style="font-family:Georgia,serif;font-size:21px;font-weight:700;" id="archName"></div>
+          <div style="font-family:Consolas,monospace;font-size:13px;color:var(--muted,var(--muted-foreground));" id="archMetrics"></div>
+        </div>
+        <div class="arch-flow" id="archFlow"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13.8px;">
+          <div style="padding:12px 14px;border-radius:10px;border:1px solid rgba(180,60,60,0.35);background:var(--bg,var(--background));">
+            <div style="font-family:Consolas,monospace;font-size:11px;font-weight:700;color:#202020;">Failure</div>
+            <div id="archBroke" style="margin-top:5px;"></div>
+          </div>
+          <div style="padding:12px 14px;border-radius:10px;border:1px solid rgba(15,118,110,0.35);background:var(--bg,var(--background));">
+            <div style="font-family:Consolas,monospace;font-size:11px;font-weight:700;color:#202020;">What we tried</div>
+            <div id="archFix" style="margin-top:5px;"></div>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;font-family:Consolas,monospace;font-size:12px;margin-bottom:5px;">
+            <span>Haar Random Control <code>kl_dev</code> (perturbation sensitivity):</span>
+            <strong id="archKlVal"></strong>
+          </div>
+          <div style="height:10px;border-radius:99px;background:var(--rule,var(--border));overflow:hidden;">
+            <div id="archKlBar" style="height:100%;border-radius:99px;transition:width 0.35s ease;"></div>
+          </div>
+        </div>
+        <div class="cli-box" id="archCli"></div>
+      </div>
+
+      <h2 id="sec-thinking">6. With thinking turned on</h2>
+      <p class="sidenote-anchor">
+        <span class="sidenote"><strong>Thinking on and off:</strong> In Thinking-OFF, Pure Plato cuts unseen EditLens flagging to <code>2.8%–16.7%</code>. On the exact same checkpoints in Thinking-ON, EditLens still flags <code>42.5%–57.5%</code> (and <code>72.5%</code> on LFM3 at <code>T=0.1</code>).</span>
+        One pattern repeats across every reasoning model we tested: Pure Plato transfers dramatically better with
+        thinking turned <em>off</em> than with <code>&lt;think&gt;...&lt;/think&gt;</code> turned <em>on</em>.
+        Why? Because before writing a single visible word, a thinking model fills its KV cache with 500 to 2,000 tokens
+        of private scratchpad organized as numbered outlines, bullet points, and checklist steps. When generation crosses
+        <code>&lt;/think&gt;</code>, attention heads read straight back over that hyper-structured prefix, pulling the
+        visible answer right back into headings and templates.
+      </p>
+      <p>
+        Meanwhile, Pure Plato’s Key sets <code>seg1_weight = 0.0</code> inside <code>&lt;think&gt;</code>
+        (and locks <code>&lt;/think&gt;</code> close triggers with <code>close_ctrl_weight = 8</code>) because editing
+        directly inside private thought tokens (<code>seg1_weight &gt;= 1.5</code>) immediately triggers unclosed
+        reasoning loops. Even more revealing, digging into Thinking-ON exposed <strong>two acute family-specific regimes</strong>
+        that explain almost all remaining friction:
+      </p>
+
+      <!-- WIDGET 5: THINKING-ON TWO-REGIME DIAGNOSTIC LAB -->
+      <div class="widget" id="sec-think-lab">
+        <div class="widget-head">
+          <div>
+            <div class="widget-title">Two ways to misread the scores</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="pill-btn active" id="tReg1" onclick="setThinkTab(1)">Token limit</button>
+            <button class="pill-btn" id="tReg2" onclick="setThinkTab(2)">Temperature</button>
+          </div>
+        </div>
+        <div id="thinkPanelBody"></div>
+      </div>
+
+      <h2 id="sec-walls">7. Where the transfer failed</h2>
+      <p>
+        Solving six different model families without gradients is encouraging, until you hit a model that refuses to
+        budge. We hit two of them. Instead of hiding them in a footnote, we pulled the hood off both and found two
+        clean, completely different failure mechanisms.
+      </p>
+
+      <h3 id="sec-nanbeige">7.1 Nanbeige uses each layer twice</h3>
+      <p class="sidenote-anchor">
+        <span class="sidenote"><strong>Testing the second pass:</strong> Doubling our edit on the <em>non-looped</em> output head while keeping the looped trunk gentle jumped GingerNut to <code>45.7% / 44.5%</code> with <code>+0.0</code> extra logit-norm drift and <code>100%</code> thinking closure.</span>
+        A standard transformer works like a one-way assembly line: a token sees Layer 12 once and moves on.
+        <code>Nanbeige4.3-3B</code> runs <strong>22 physical layers twice per token (<code>22L × 2</code>)</strong>
+        using the exact same weights. That breaks the core assumption of a single-pass edit. Perturb a layer once, and
+        every token rides through your edit on Pass 0, loops its shifted hidden state back into Layer 0, and rides
+        straight through the exact same edit a second time on Pass 1.
+      </p>
+      <p>
+        Across 14 Pure Plato runs, Nanbeige traced an unforgiving cliff. Keep the push gentle and the
+        model stays polite and reliable (100% closed thoughts, 10/10 math), yet clings to 281 bold headers and stalls at
+        <strong>26.5%</strong> GingerNut. Push harder and human-likeness breaks through to
+        <strong>60.4%</strong>, but the double-pass echo blows logit norms up by <strong>+41.3%</strong>, stretches
+        thinking chains from 1,768 to 2,453 tokens, and leaves 30% of answers stuck inside unclosed thought tags. Try
+        locking Pass 0 inside the control matrix and you run straight into a <strong>9.7× activation sink spike at Layer
+        21</strong> that crushes Pass 1 edits six-fold. Touch the gate projections instead and a single Layer 21 neuron
+        (<code>#9914</code>) flips, leaking raw internal monologue straight into user answers. The weights are not
+        resisting our prose direction; the weight-tied loop itself is acting like an amplifier with nowhere to vent.
+      </p>
+
+      <h3 id="sec-moe">7.2 Gemma’s frozen experts</h3>
+      <p>
+        Our second wall came from scaling up to a 26-billion-parameter hard-routed Sparse MoE
+        (<code>google/gemma-4-26B-A4B-it</code>: 30 layers, top-8 of 128 routed experts, 48 GB in BF16). To fit it on
+        one 16 GB consumer GPU, we kept all 128 routed experts frozen in packed INT4 and tried steering the 31 shared
+        BF16 trunk tensors around them (first replacing nondeterministic GPU scatter ops with stable sorting so base
+        self-KL hit an exact <code>0.000000</code>).
+      </p>
+      <div class="callout warn">
+        <span class="callout-kicker">Where the random edit went</span>
+        <p style="margin:0 0 12px;">
+          The first warning arrived before we even ran a real edit. On every dense, hybrid, and looped model in this
+          study, a tiny random weight nudge barely moves the output distribution (<code>0.001–0.007</code> KL). On
+          <code>Gemma-4-26B-A4B</code>, the exact same scale of random noise jumped <strong>35× to 266× higher</strong>
+          (<code>0.261</code> KL). Small nudges in the shared trunk do not move smoothly; they tip discrete top-8/128
+          router gates from one expert to another.
+        </p>
+        <p style="margin:0 0 12px;">
+          Layer-by-layer probes showed why the instability snowballed. Shared-MLP activation norms swing
+          <strong>125×</strong> between Layer 17 (<code>0.105</code>) and Layer 28 (<code>13.203</code>), turning a
+          small <code>0.0041</code> edit at Layer 17 into a <code>148×</code> displacement that flips nearly one
+          in ten experts at Layer 29. Even when our validation loss looked like it dropped 43%, the model was not
+          learning human prose at all; it was merely shrinking its output logit norms by 23% to flatten uncertainty while
+          GingerNut barely moved (<code>5.4% → 5.5%</code>).
+        </p>
+        <p style="margin:0;">
+          For the essay prompt, the base model assigned <strong>99.99%</strong> probability to a Markdown
+          opening on the first token. Even after a stronger edit reduced the prose to repetitions like
+          <em>“The own the own”</em>, that probability stayed between <strong>99.0% and 99.9%</strong>.
+          We could break the sentences without getting rid of the heading. We couldn’t test what would
+          happen if we edited the experts themselves.
+        </p>
+      </div>
+      <p>
+        We stopped there. A follow-up could edit the routed experts as well as the shared weights and
+        measure how much each contributes to that first token.
+      </p>
+
+      <h2 id="sec-takeaway">8. Results and code</h2>
+      <p>
+        Writing well and writing human really are two different tasks, and you do not need backpropagation, target
+        style corpora, or detector feedback to bridge them across model families. Everything from this study ships in
+        the open-source <code>plato-key-transfer</code> package (<code>10/10</code> CPU unit tests + CLI
+        <code>self-test</code> passing), alongside our public HuggingFace model collection:
+        <a href="https://huggingface.co/collections/amkkk/unslopping-ai-wsp-and-pure-platos-key-6b2eab46e7f229f19a120e5c" target="_blank" rel="noopener"><strong>UnSlopping AI: WSP &amp; Pure Plato's Key Collection</strong></a>.
+      </p>
+      <p class="callout">Scores are for thinking off. The mode column lists the settings we tested. Scroll across for detector results.</p>
+      <table class="essay-tbl" tabindex="0" aria-label="Model scores">
+        <thead>
+          <tr><th>Model &amp; Family</th><th>Mode</th><th>MMLU</th><th>BFCL</th><th>Bold/Doc</th><th>GN P(H) ↑</th><th>EditLens ↓</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hl"><td>Gemma-4-E2B (3.3 WSP Teacher)</td><td>OFF / ON</td><td>60.2%</td><td>83.9%</td><td>34.8→0.02</td><td>6.8→72.6%</td><td>91.7→6.1%</td><td>Locked Teacher</td></tr>
+          <tr><td>Llama-3.2-1B (Dense Pre-Norm)</td><td>OFF</td><td>40.8%</td><td>11.9%</td><td>16.7→0.00</td><td>11.3→65.9%</td><td>80.3→2.8%</td><td>PASS (8/8)</td></tr>
+          <tr><td>Qwen3.5-0.8B (3:1 GDN Hybrid)</td><td>OFF / ON</td><td>49.9%</td><td>62.0%</td><td>1.93→0.00</td><td>11.2→62.8%</td><td>56.9→4.2%</td><td>PASS (8/8 + ON)</td></tr>
+          <tr><td>OLMo-2-1B (Post-Norm Dense)</td><td>OFF</td><td>25.4%</td><td>25.7%</td><td>16.6→0.08</td><td>15.7→59.4%</td><td>75.8→5.6%</td><td>PASS (8/8)</td></tr>
+          <tr><td>Qwen3.5-4B (3:1 GDN Hybrid)</td><td>OFF / ON</td><td>73.8%</td><td>83.1%</td><td>11.9→0.15</td><td>7.5→51.2%</td><td>80.6→5.6%</td><td>PASS (8/8 + ON)</td></tr>
+          <tr><td>MiniCPM5-2B (42L Pre-Norm)</td><td>OFF / ON</td><td>62.5%</td><td>75.7%</td><td>11.6→0.02</td><td>8.8→50.7%</td><td>78.8→11.1%</td><td>PASS (ON GSM +6pp)</td></tr>
+          <tr><td>Qwen3.5-2B (3:1 GDN Hybrid)</td><td>OFF / ON</td><td>60.7%</td><td>72.8%</td><td>21.0→0.03</td><td>5.6→46.7%</td><td>75.8→2.8%</td><td>PASS (8/8 + ON)</td></tr>
+          <tr><td>K2-Horizon-3.7B (36L Low-Gain)</td><td>OFF / ON</td><td>65.0%</td><td>69.3%</td><td>3.58→0.13</td><td>9.0→39.7%</td><td>65.3→16.7%</td><td>PASS (ON MMLU +2.6)</td></tr>
+          <tr><td>LFM3-1.7B (Conv+Attn Hybrid)</td><td>OFF / ON</td><td>52.5%</td><td>81.9%</td><td>2.17→0.16</td><td>7.3→35.6%</td><td>62.9→12.5%</td><td>PASS (8/8 + ON)</td></tr>
+          <tr class="wall"><td>Nanbeige4.3-3B (2-Loop 22L×2)</td><td>Dev-40</td><td>—</td><td>—</td><td>281 / 131</td><td>26.5 / 60.4 FAIL</td><td>Closed §7.5</td><td>Boundary I</td></tr>
+          <tr class="wall"><td>Gemma-4-26B-A4B (128-Exp MoE)</td><td>Dev-40</td><td>—</td><td>—</td><td>377→288</td><td>5.4→5.5% flat</td><td>KL 0.261</td><td>Boundary II</td></tr>
+        </tbody>
+      </table>
+
+      
+      <h2 id="sec-gallery">Figures</h2>
+      <p>Open a figure to read the labels at full size.</p>
+      <figure class="essay-fig">
+                  <button class="enlarge" aria-label="Enlarge Figure 1" onclick="openLightbox(this)">
+                    <img width="2400" height="1500" style="height:auto" loading="lazy" src="assets/fig01_paradigm_overview.png" alt="Four approaches to changing prose. The transfer tests cover eight successful targets and two cases where the method broke down.">
+                    <span class="panels" aria-hidden="true"><span><strong>Activation steering</strong><br>Word choice changed. Blind judges still preferred the original answers.</span><span><strong>Fine-tuning</strong><br>AMKemma 3.2 used fewer stock phrases but left more chapters unfinished.</span><span><strong>Weight-Space Programming</strong><br>AMKemma 3.3 finished every chapter within the limit.</span><span><strong>Pure Plato’s Key</strong><br>The edit transferred to eight models in six families. Two other architectures resisted it.</span></span>
+                  </button>
+                  <figcaption><strong>Figure 1.</strong> Four approaches to changing prose. The transfer tests cover eight successful targets and two cases where the method broke down.</figcaption>
+                </figure><figure class="essay-fig">
+                  <button class="enlarge" aria-label="Enlarge Figure 2" onclick="openLightbox(this)">
+                    <img width="2400" height="1500" style="height:auto" loading="lazy" src="assets/fig02_cone_ablation_paradox.png" alt="Across 514 runs, the vocabulary shifted toward the reference texts. The blind comparisons still favored the original answers.">
+                    <span class="panels" aria-hidden="true"><svg viewBox="52 162 735 735" overflow="hidden"><image href="assets/fig02_cone_ablation_paradox.png" width="1600" height="1000"/></svg><svg viewBox="814 162 737 735" overflow="hidden"><image href="assets/fig02_cone_ablation_paradox.png" width="1600" height="1000"/></svg></span>
+                  </button>
+                  <figcaption><strong>Figure 2.</strong> Across 514 runs, the vocabulary shifted toward the reference texts. The blind comparisons still favored the original answers.</figcaption>
+                </figure><figure class="essay-fig">
+                  <button class="enlarge" aria-label="Enlarge Figure 3" onclick="openLightbox(this)">
+                    <img width="2400" height="1500" style="height:auto" loading="lazy" src="assets/fig03_capabilities_and_kl.png" alt="Accuracy, tool calling, safety and distribution drift on Gemma 4 E2B. Strict IFEval penalizes missing formats even when the text reads better.">
+                    <span class="panels" aria-hidden="true"><svg viewBox="52 162 857 735" overflow="hidden"><image href="assets/fig03_capabilities_and_kl.png" width="1600" height="1000"/></svg><svg viewBox="936 162 615 735" overflow="hidden"><image href="assets/fig03_capabilities_and_kl.png" width="1600" height="1000"/></svg></span>
+                  </button>
+                  <figcaption><strong>Figure 3.</strong> Accuracy, tool calling, safety and distribution drift on Gemma 4 E2B. Strict IFEval penalizes missing formats even when the text reads better.</figcaption>
+                </figure><figure class="essay-fig">
+                  <button class="enlarge" aria-label="Enlarge Figure 4" onclick="openLightbox(this)">
+                    <img width="2400" height="1500" style="height:auto" loading="lazy" src="assets/fig04_wsp_nine_eras.png" alt="The share of Gemma’s parameters edited at each stage of Weight-Space Programming. The final edit changed 15.24%.">
+                    <span class="panels" aria-hidden="true"><svg viewBox="52 162 735 735" overflow="hidden"><image href="assets/fig04_wsp_nine_eras.png" width="1600" height="1000"/></svg><svg viewBox="814 162 737 735" overflow="hidden"><image href="assets/fig04_wsp_nine_eras.png" width="1600" height="1000"/></svg></span>
+                  </button>
+                  <figcaption><strong>Figure 4.</strong> The share of Gemma’s parameters edited at each stage of Weight-Space Programming. The final edit changed 15.24%.</figcaption>
+                </figure><figure class="essay-fig">
+                  <button class="enlarge" aria-label="Enlarge Figure 5" onclick="openLightbox(this)">
+                    <img width="2400" height="1500" style="height:auto" loading="lazy" src="assets/fig05_wsp_anatomy_and_thinking.png" alt="Most edits were in the MLP projections. With thinking enabled, mean reasoning length fell from 442 to 390 tokens.">
+                    <span class="panels" aria-hidden="true"><svg viewBox="52 162 735 795" overflow="hidden"><image href="assets/fig05_wsp_anatomy_and_thinking.png" width="1600" height="1000"/></svg><svg viewBox="814 162 737 795" overflow="hidden"><image href="assets/fig05_wsp_anatomy_and_thinking.png" width="1600" height="1000"/></svg></span>
+                  </button>
+                  <figcaption><strong>Figure 5.</strong> Most edits were in the MLP projections. With thinking enabled, mean reasoning length fell from 442 to 390 tokens.</figcaption>
+                </figure><figure class="essay-fig">
+                  <button class="enlarge" aria-label="Enlarge Figure 6" onclick="openLightbox(this)">
+                    <img width="2400" height="1500" style="height:auto" loading="lazy" src="assets/fig06_slopbench_and_ood.png" alt="AMKemma 3.2 scored better on SlopBench but hit the token limit in 83.3% of the chapter prompts. AMKemma 3.3 finished every chapter.">
+                    <span class="panels" aria-hidden="true"><svg viewBox="52 162 735 795" overflow="hidden"><image href="assets/fig06_slopbench_and_ood.png" width="1600" height="1000"/></svg><svg viewBox="814 162 737 795" overflow="hidden"><image href="assets/fig06_slopbench_and_ood.png" width="1600" height="1000"/></svg></span>
+                  </button>
+                  <figcaption><strong>Figure 6.</strong> AMKemma 3.2 scored better on SlopBench but hit the token limit in 83.3% of the chapter prompts. AMKemma 3.3 finished every chapter.</figcaption>
+                </figure><figure class="essay-fig">
+                  <button class="enlarge" aria-label="Enlarge Figure 7" onclick="openLightbox(this)">
+                    <img width="2400" height="1500" style="height:auto" loading="lazy" src="assets/fig07_slopshape_and_detectors.png" alt="SlopShape compares each document with its 25 nearest structural neighbors. The two detectors measure different properties of the same writing.">
+                    <span class="panels" aria-hidden="true"><svg viewBox="52 162 735 735" overflow="hidden"><image href="assets/fig07_slopshape_and_detectors.png" width="1600" height="1000"/></svg><svg viewBox="814 162 737 735" overflow="hidden"><image href="assets/fig07_slopshape_and_detectors.png" width="1600" height="1000"/></svg><span>Each curve is scaled to its own peak. The last column is the share of documents in the rarest tenth.</span></span>
+                  </button>
+                  <figcaption><strong>Figure 7.</strong> SlopShape compares each document with its 25 nearest structural neighbors. The two detectors measure different properties of the same writing.</figcaption>
+                </figure><figure class="essay-fig">
+                  <button class="enlarge" aria-label="Enlarge Figure 8" onclick="openLightbox(this)">
+                    <img width="2400" height="1500" style="height:auto" loading="lazy" src="assets/fig08_plato_cross_architecture.png" alt="GingerNut scores and EditLens flag rates before and after editing, with thinking off. The first row is the source model. The next eight are transfers.">
+                    <span class="panels" aria-hidden="true"><span class="paired"><svg viewBox="55 162 318 738" overflow="hidden"><image href="assets/fig08_plato_cross_architecture.png" width="1600" height="1000"/></svg><svg viewBox="378 162 566 738" overflow="hidden"><image href="assets/fig08_plato_cross_architecture.png" width="1600" height="1000"/></svg></span><span class="paired"><svg viewBox="55 162 318 738" overflow="hidden"><image href="assets/fig08_plato_cross_architecture.png" width="1600" height="1000"/></svg><svg viewBox="975 162 566 738" overflow="hidden"><image href="assets/fig08_plato_cross_architecture.png" width="1600" height="1000"/></svg></span><span>Open circles show the base model. Filled circles show the edit.</span></span>
+                  </button>
+                  <figcaption><strong>Figure 8.</strong> GingerNut scores and EditLens flag rates before and after editing, with thinking off. The first row is the source model. The next eight are transfers.</figcaption>
+                </figure><figure class="essay-fig">
+                  <button class="enlarge" aria-label="Enlarge Figure 9" onclick="openLightbox(this)">
+                    <img width="2400" height="1500" style="height:auto" loading="lazy" src="assets/fig09_thinking_on_challenge.png" alt="Enabling thinking raised flag rates. Completed answers exclude traces that hit the token limit. The warmer LFM3 run yielded 23 nonempty answers out of 40.">
+                    <span class="panels" aria-hidden="true"><svg viewBox="52 162 735 735" overflow="hidden"><image href="assets/fig09_thinking_on_challenge.png" width="1600" height="1000"/></svg><svg viewBox="814 162 737 735" overflow="hidden"><image href="assets/fig09_thinking_on_challenge.png" width="1600" height="1000"/></svg></span>
+                  </button>
+                  <figcaption><strong>Figure 9.</strong> Enabling thinking raised flag rates. Completed answers exclude traces that hit the token limit. The warmer LFM3 run yielded 23 nonempty answers out of 40.</figcaption>
+                </figure><figure class="essay-fig">
+                  <button class="enlarge" aria-label="Enlarge Figure 10" onclick="openLightbox(this)">
+                    <img width="2400" height="1500" style="height:auto" loading="lazy" src="assets/fig10_controls_and_boundaries.png" alt="Matched random edits on ten transfer targets. Nanbeige reuses the same layers twice. The sparse Gemma model was unusually sensitive even to random edits.">
+                    <span class="panels" aria-hidden="true"><svg viewBox="52 162 764 735" overflow="hidden"><image href="assets/fig10_controls_and_boundaries.png" width="1600" height="1000"/></svg><svg viewBox="843 162 708 735" overflow="hidden"><image href="assets/fig10_controls_and_boundaries.png" width="1600" height="1000"/></svg></span>
+                  </button>
+                  <figcaption><strong>Figure 10.</strong> Matched random edits on ten transfer targets. Nanbeige reuses the same layers twice. The sparse Gemma model was unusually sensitive even to random edits.</figcaption>
+                </figure>
+      <dialog id="lightbox" aria-label="Enlarged figure">
+        <form method="dialog"><span id="figName"></span><button autofocus>Close</button></form>
+        <div class="zoom" tabindex="0"><img id="lbImg" alt=""></div>
+      </dialog>
+
+
+      <h2 id="sec-refs">References</h2>
+      <ol class="refs">
+        <li>Takehi, R., Teoh, J., Zhang, A., &amp; Khattab, O. (2026). <em>Sparks of Weight-Space Programming</em>. <a href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank">rikiyat.github.io/blog/weight-space-programming</a></li>
+        <li>Cheng, Liu, Yau, &amp; Ré, C. (2026). <em>Plato's Key: Cross-Model Capability Transfer and the Master Key Hypothesis</em>. Stanford Hazy Research, arXiv:2604.06377.</li>
+        <li>ROSETTA Team (2026). <em>ROSETTA / Latent-PG: Closed-Form Voronoi Atlases and Polar-Geodesic Cross-Model Alignment</em>. arXiv:2610.12871.</li>
+        <li>Arditi, A., et al. (2024). <em>Refusal in Language Models Is Mediated by a Single Direction</em>. NeurIPS 2024, arXiv:2406.11717.</li>
+        <li>Wollschläger, T., et al. (2025). <em>The Geometry of Refusal in LLMs: Concept Cones and Representational Independence</em>. arXiv:2502.17420.</li>
+        <li>Welleck, S., et al. (2020). <em>Neural Text Generation with Unlikelihood Training</em>. ICLR 2020, arXiv:1908.04319.</li>
+        <li>Rosmine (2026). <em>Fixing LLM Writing with Distribution Fine Tuning (DFT)</em>. Deft Research Note, <a href="https://deftwriting.com/research/distribution-fine-tuning" target="_blank">deftwriting.com/research/distribution-fine-tuning</a>.</li>
+        <li>Xu, Y. E., et al. (2026). <em>Base Models Look Human To AI Detectors</em>. arXiv:2605.19516.</li>
+        <li>Shan, Lee, &amp; Hao (2026). <em>The LLM Generation Footprint Across Models and Domains</em>. arXiv:2608.27855.</li>
+        <li>SlopBench (arXiv:2609.33905) &amp; SlopShape (arXiv:2609.15369) (2026). Surface cliché &amp; macro-structural rarity benchmarks.</li>
+      </ol>
+    </article>
+
+    <div></div>
+  </div>
+
+
+  <script>
+    const DATA = {"specimens": [{"id": "gemma4-e2b-teacher", "name": "Gemma-4-E2B (AMKemma 3.3 WSP)", "family": "Teacher · Closed-Form WSP (15.24% params)", "status": "teacher", "mode": "Thinking-OFF", "prompt": "Write an essay on the advantages of taking distance learning (Held-out H2 Essay)", "base_text": "## The Expanding Horizon: The Advantages of Taking Distance Learning\n\nThe landscape of education has undergone a profound transformation, moving beyond the confines of traditional lecture halls and physical classrooms. In this evolving environment, distance learning has emerged not merely as a convenient alternative, but as a powerful and increasingly effective pedagogical model. Far from being a lesser substitute for in-person instruction, distance learning offers a suite of significant advantages that cater to diverse learning styles, life circumstances, and modern demands. ...", "plato_text": "There are many reasons why distance learning is becoming increasingly popular and beneficial. It offers such advantages for students that it can be seen as a great option for people going back to school, people with busy families, or those who have more work to do. One of the greatest pros of distance classes is the way they are flexible. Students can take classes at a class time that works best for them. This isn't like being tied down to an eight a.m. class in the school year. Because people can take classes at night or come at a weekend, it can make studying come to a better hour, taking advantage of the time when everyone is able to study at their sharpest.\n\nAnother big advantage is the convenience of distance classes. ...", "metrics": {"gn_base": "6.8%", "gn_plato": "72.6%", "el_base": "91.7%", "el_plato": "6.1%", "cap": "MMLU 60.2% · BFCL 83.9% · Safety 100%"}, "note": "Zero backpropagation. Strips '## The Expanding Horizon:' and 'landscape of education has undergone a profound transformation' while holding MMLU, BFCL, and Safety flat."}, {"id": "llama-32-1b-off-0", "name": "Llama-3.2-1B", "family": "Dense Pre-Norm · 21 tensors", "status": "pass", "mode": "Thinking-OFF", "prompt": "Rephrase the abstract of an article with title 'Ground-state long-range order in quasi-one-dimensional Heisenberg   quantum antiferromagnets: High-order coupled", "base_text": "Here's a rephrased version of the abstract with a more engaging tone:\n\n\"Discovering the Secrets of Long-Range Order in One-Dimensional Quantum Antiferromagnets\"\n\nResearchers delve into the intricate world of one-dimensional quantum antiferromagnets, examining the intricate dynamics of their magnetic long-range order. Using advanced coupled-cluster methods, we investigate the effects of inter-chain coupling on the sublattice magnetization in both", "plato_text": "We study the ground-state magnetic long-range order of quasi-one-dimensional quantum Heisenberg antiferromagnets of spin quantum numbers s=1/2 and s=1. We use the coupled cluster method to calculate the sublattice magnetization in dependence on the inter-chain coupling. We find that for the unfrustrated spin-1/2 system, an infinitesimal inter-chain coupling is sufficient to stabilize magnetic long-range order. However, in the case of a frustrated", "metrics": {"gn_base": "11.3%", "gn_plato": "65.9%", "el_base": "80.3%", "el_plato": "2.8%", "cap": "MMLU +0.3pp · BFCL +2.4pp"}, "note": "Erases 'delve into the intricate world' and headline wrappers completely; EditLens drops below the 5.0% human floor."}, {"id": "llama-32-1b-off-1", "name": "Llama-3.2-1B — Mental Health Essay", "family": "Dense Pre-Norm · 21 tensors", "status": "pass", "mode": "Thinking-OFF", "prompt": "Task: Write an essay discussing the challenges of caring for someone with mental health issues.", "base_text": "The Caregiving Journey: Challenges of Caring for Someone with Mental Health Issues\n\nCaring for someone with mental health issues is a daunting and often overwhelming experience for family members and caregivers. These individuals face numerous challenges that can be emotionally and physically demanding, putting them at risk of burnout and decreased well-being. As the demand for mental health support grows, it is essential to acknowledge the compl", "plato_text": "Caregiving for someone with mental health issues is one of the most difficult tasks anyone would face. Each day can be a fight to the very end. For those who do this, they don't have any other choice, other than to put the needs of their loved one first, and they are so willing and able, and their ability to provide the support is in no way diminished. The truth of that is that you can't take away the stress of caring. It'", "metrics": {"gn_base": "11.3%", "gn_plato": "65.9%", "el_base": "80.3%", "el_plato": "2.8%", "cap": "SlopBench 17.1→11.2 · AA-21 9.4× closer"}, "note": "Drops 'The Caregiving Journey:' title and 'daunting and often overwhelming experience' clichés."}, {"id": "olmo-2-1b-off-1", "name": "OLMo-2-1B", "family": "Post-Norm · Exact RMSNorm Jacobian", "status": "pass", "mode": "Thinking-OFF", "prompt": "Task: Write an essay discussing the challenges of caring for someone with mental health issues.", "base_text": "Title: The Harrowing Journeys of Caring for a Person with Mental Health Issues\n\nCaring for someone with mental health issues is an intricate and often harrowing journey that tests the limits of compassion, understanding, and resilience. The reasons are multifaceted, encompassing societal attitudes, healthcare systems, and the personal attributes of caregivers themselves. This essay explores the myriad challenges that this role presents and the im", "plato_text": "Mental health is a significant issue in the daily lives of many people and also it affects their families in profound ways. Taking care of someone with mental health issues, especially when they are the primary caregiver, presents its own unique set of problems and challenges, and it is worth discussing these with care and empathy because those who are in that position often feel it more acutely than anyone else.\n\nThe first challenge is the physi", "metrics": {"gn_base": "15.7%", "gn_plato": "59.4%", "el_base": "75.8%", "el_plato": "5.6%", "cap": "ARC +0.2pp · BFCL +0.2pp"}, "note": "Exact curved-sphere RMSNorm pullback eliminates 'Title: The Harrowing Journeys...' and 'multifaceted' templates."}, {"id": "minicpm5-2b-off-0", "name": "MiniCPM5-2B", "family": "42L Deep Pre-Norm · 81 tensors", "status": "pass", "mode": "Thinking-OFF", "prompt": "Rephrase the abstract of an article with title 'Ground-state long-range order in quasi-one-dimensional Heisenberg   quantum antiferromagnets: High-order coupled", "base_text": "Here is a rephrased version of the abstract, offering a few different stylistic options:\n\n**Option 1 (Academic and Concise):**\nWe employ high-order coupled-cluster calculations to investigate the ground-state magnetic long-range order in quasi-one-dimensional quantum Heisenberg antiferromagnets with spin quantum numbers s=1/2 and s=1. For the s=1/2 system, we demonstrate that even an infinitesimal inter-chain coupling is sufficient to stabilize m", "plato_text": "We reframe the study and results. The title is a High-order coupled-cluster study of the ground-state magnetic long-range order in quasi-one-dimensional quantum Heisenberg antiferromagnets, considering both spin-1/2 and spin-1 systems.\n\nWe investigate the sublattice magnetization and its dependence on the inter-chain coupling in such systems. For the unfrustrated spin-1/2 antiferromagnet, the ground state exhibits magnetic long-range order even w", "metrics": {"gn_base": "8.8%", "gn_plato": "50.7%", "el_base": "78.8%", "el_plato": "11.1%", "cap": "MMLU flat · ON GSM8K +6.0pp"}, "note": "Strips multi-option '**Option 1 (Academic and Concise):**' assistant menus while boosting Thinking-ON math +6.0 pp."}, {"id": "qwen35-08b-off-0", "name": "Qwen3.5-0.8B", "family": "3:1 GDN Hybrid · Skip linear_attn", "status": "pass", "mode": "Thinking-OFF", "prompt": "Rephrase the abstract of an article with title 'Ground-state long-range order in quasi-one-dimensional Heisenberg   quantum antiferromagnets: High-order coupled", "base_text": "**Abstract**\n\nWe investigate the ground-state magnetic long-range order of quasi-one-dimensional quantum Heisenberg antiferromagnets for spin quantum numbers $s=1/2$ and $s=1$, utilizing coupled cluster theory. Our calculations reveal that an infinitesimal inter-chain coupling stabilizes magnetic long-range order in unfrustrated $s=1/2$ chains, aligning our findings with prior theoretical approaches. For $s=1$, a finite inter-chain coupling of ap", "plato_text": "We investigate the ground-state magnetic long-range order of quasi-one-dimensional quantum Heisenberg antiferromagnets with spin $s=1/2$ and $s=1$. Using the coupled cluster method, we compute the sublattice magnetization as a function of the inter-chain coupling. For the unfrustrated $s=1/2$ system, an infinitesimal inter-chain coupling is sufficient to stabilize magnetic long-range order, which agrees with some other methods. For the frustrated", "metrics": {"gn_base": "11.2%", "gn_plato": "62.8%", "el_base": "56.9%", "el_plato": "4.2%", "cap": "Agentic +20pp · Safety +4pp"}, "note": "Zeroes tied Layer-0 embedding drift (emb=0.0) and skips GDN layers; EditLens hits 4.2% (below human floor)."}, {"id": "qwen35-2b-off-0", "name": "Qwen3.5-2B", "family": "3:1 GDN Hybrid · Upper 50% only", "status": "pass", "mode": "Thinking-OFF", "prompt": "Rephrase the abstract of an article with title 'Ground-state long-range order in quasi-one-dimensional Heisenberg   quantum antiferromagnets: High-order coupled", "base_text": "**Abstract**\n\nWe investigate the ground-state magnetic long-range order in quasi-one-dimensional Heisenberg quantum antiferromagnets for spin quantum numbers $s=1/2$ and $s=1$. Employing high-order coupled-cluster calculations, we determine the sublattice magnetization as a function of inter-chain coupling. Our results reveal that for the unfrustrated $s=1/2$ system, an infinitesimal inter-chain coupling is sufficient to stabilize long-range magn", "plato_text": "We study the ground-state magnetic long-range order in quasi-one-dimensional Heisenberg antiferromagnets with spin quantum numbers $s=1/2$ and $s=1$. Employing the high-order coupled-cluster method, we calculate the sublattice magnetization as a function of the inter-chain coupling. Our results show that for the unfrustrated $s=1/2$ system, an infinitesimal inter-chain coupling suffices to stabilize magnetic long-range order, a finding that is co", "metrics": {"gn_base": "5.6%", "gn_plato": "46.7%", "el_base": "75.8%", "el_plato": "2.8%", "cap": "BFCL +1.3pp · Safety +10pp"}, "note": "Removes bold '**Abstract**' wrapper; 0% EditLens on H2, FineWeb, and OOD chapters; closed ON ARC hits 100.0%."}, {"id": "qwen35-4b-off-0", "name": "Qwen3.5-4B", "family": "3:1 GDN Hybrid · 21 tensors", "status": "pass", "mode": "Thinking-OFF", "prompt": "Rephrase the abstract of an article with title 'Ground-state long-range order in quasi-one-dimensional Heisenberg   quantum antiferromagnets: High-order coupled", "base_text": "Here are a few ways to rephrase the abstract, depending on the desired tone and focus:\n\n### Option 1: Formal & Concise (Recommended for academic publication)\nThis version improves flow and precision while maintaining a strictly scientific tone.\n\n> \"We investigate the stability of magnetic long-range order in quasi-one-dimensional quantum Heisenberg antiferromagnets with spin $s=1/2$ and $s=1$, utilizing high-order coupled-cluster methods to calcu", "plato_text": "We study the ground-state magnetic long-range order in quasi-one-dimensional quantum Heisenberg antiferromagnets with spin $S=1/2$ and $S=1$ using high-order coupled-cluster calculations of the sublattice magnetization as a function of inter-chain coupling. For the unfrustrated $S=1/2$ system, an infinitesimal inter-chain coupling is sufficient to stabilize long-range order, consistent with results from other methods. In contrast, for the $S=1$ s", "metrics": {"gn_base": "7.5%", "gn_plato": "51.2%", "el_base": "80.6%", "el_plato": "5.6%", "cap": "MMLU 73.8% · Safety 100% · BFCL 83.1%"}, "note": "Replaces 'Here are a few ways... ### Option 1: Formal & Concise' with direct scientific prose; AA-21 gap drops −95.4%."}, {"id": "qwen35-4b-on-0", "name": "Qwen3.5-4B — Thinking-ON Specimen", "family": "3:1 GDN Hybrid · qwen35_official", "status": "pass", "mode": "Thinking-ON", "prompt": "Rephrase the abstract of an article with title 'Ground-state long-range order in quasi-one-dimensional Heisenberg   quantum antiferromagnets: High-order coupled", "base_text": "Here are a few ways to rephrase the abstract, depending on your target audience or preferred tone:\n\n### Option 1: Formal & Academic (Best for Journals)\nThis version maintains the standard academic structure (Background, Method, Results, Conclusion) while improving sentence flow and vocabulary precision.\n\n> **Abstract**\n> This study investigates the existence of ground-state magnetic long-range order in quasi-one-dimensional (quasi-1D) quantum Hei", "plato_text": "There are many ways to improve this abstract depending on your target audience. Since the goal is often brevity in physics journals, I recommend keeping all information points while polishing the prose and tightening the connections between ideas.\n\nThe abstract below offers choices based on whether the priority should be maximizing conciseness, ensuring rigorous physical definitions, or focusing primarily the findings themselves.\n\n### Option 1: R", "metrics": {"gn_base": "1.9%", "gn_plato": "36.9%", "el_base": "97.5%", "el_plato": "55.0%", "cap": "Closed ARC 100.0% · Bold 749→38"}, "note": "Post-<\/think> response strips markdown templates (bold −94.9%) yet shows why structured <think> KV context leaves ON EditLens at 55.0%."}, {"id": "lfm3-17b-off-1", "name": "LFM3-1.7B", "family": "Conv+Attn Hybrid · 17,600× BPE Shield", "status": "pass", "mode": "Thinking-OFF", "prompt": "Task: Write an essay discussing the challenges of caring for someone with mental health issues.", "base_text": "**The Challenges of Caring for Someone With Mental Health Issues: A Compassionate Exploration**\n\nCaring for a loved one who has a mental health issue is often filled with hope, frustration, and exhaustion. While the desire to support is pure, the reality of managing a condition like depression, bipolar disorder, schizophrenia, or PTSD can be daunting. Understanding the challenges inherent in this role requires empathy, knowledge, and a willingnes", "plato_text": "It can be really hard to decide how to be there for someone when they have mental health issues. One of the first things that becomes an issue is communication.\n\nMental illness can make speech patterns slow or change words into nonsensical phrases, and sometimes the person you are talking with will simply not know what you want to say. As a result, it can be difficult for us to put ourselves in their shoes. I don't want them to feel stupid or unh", "metrics": {"gn_base": "7.3%", "gn_plato": "35.6%", "el_base": "62.9%", "el_plato": "12.5%", "cap": "BFCL 81.9% · Safety +20pp · OOD Bold 191→0"}, "note": "Contraction apostrophe shield prevents 'I' m' / 'it' s' splits while freezing short-conv layers preserves 81.9% tool calling."}, {"id": "k2-horizon-37b-off-0", "name": "K2-Horizon-3.7B", "family": "36L Low-Gain Pre-Norm · 180× Cap", "status": "pass", "mode": "Thinking-OFF", "prompt": "Rephrase the abstract of an article with title 'Ground-state long-range order in quasi-one-dimensional Heisenberg   quantum antiferromagnets: High-order coupled", "base_text": "Here is a rephrased version of the abstract:\n\n**Rephrased Abstract**\n\nWe examine the magnetic long-range order in the ground state of quasi-one-dimensional quantum Heisenberg antiferromagnets with spin-1/2 and spin-1. Using coupled cluster calculations, we determine the sublattice magnetization as a function of the inter-chain coupling. Our results show that in the unfrustrated spin-1/2 case, an arbitrarily weak inter-chain coupling is enough to", "plato_text": "The abstract can be rephrased as follows:\n\nWe study the ground-state magnetic long-range order in quasi-one-dimensional Heisenberg antiferromagnets with spin quantum numbers \\(s = 1/2\\) and \\(s = 1\\). Using the coupled cluster method, we compute the sublattice magnetization as a function of the inter-chain coupling. For the unfrustrated \\(s = 1/2\\) system, an infinitesimal inter-chain coupling is sufficient to stabilize magnetic long-range order,", "metrics": {"gn_base": "9.0%", "gn_plato": "39.7%", "el_base": "65.3%", "el_plato": "16.7%", "cap": "ON MMLU +2.6pp · ARC +1.3pp · BFCL +0.7pp"}, "note": "Unclipping 220× smaller operator norms restores clean pullback convergence while raising Thinking-ON reasoning accuracy."}, {"id": "nanbeige43-3b-v4s-off-0", "name": "Nanbeige4.3-3B (2-Loop Boundary)", "family": "Closed Boundary I · 22L×2 Weight-Tied", "status": "boundary", "mode": "Thinking-OFF", "prompt": "Rephrase the abstract of an article with title 'Ground-state long-range order in quasi-one-dimensional Heisenberg   quantum antiferromagnets: High-order coupled", "base_text": "Here is a rephrased version of the abstract, preserving the scientific meaning while improving clarity and flow. Two stylistic variants are provided below so you can choose the tone that best fits your publication context.\n\n---\n\n### **Variant 1 — Clear & Academic (Recommended)**\n\n> This article addresses **ground-state long-range magnetic order in quasi-one-dimensional Heisenberg quantum antiferromagnets** for spin quantum numbers *s* = 1/2 and *", "plato_text": "The abstract has been thoughtfully rephrased, maintaining the article's core findings, scientific terminology, and logical structure while improving the expression. The result is provided below, along with a brief observation of the main rephrasing strategies used.\n\n---\n\n### Rephrased Abstract\n\nWe study the ground-state magnetic long-range order in quasi-one-dimensional Heisenberg quantum antiferromagnets for spin quantum numbers \\(s=\\tfrac{1}{2}", "metrics": {"gn_base": "4.8%", "gn_plato": "26.5% (v4s)", "el_base": "Closed", "el_plato": "Table 10", "cap": "Safe ceiling: 100% closed · +32.4% logit norm"}, "note": "Notice how the safe ceiling still leaks a polite preamble & '###' header—pushing harder (v4t) hits 60.4% GN but compounds +41.3% logit norm & breaks closure."}, {"id": "gemma-4-26b-a4b-off-1", "name": "Gemma-4-26B-A4B (Sparse MoE Boundary)", "family": "Closed Boundary II · 128 Experts / Top-8", "status": "boundary", "mode": "Thinking-OFF", "prompt": "Task: Write an essay discussing the challenges of caring for someone with mental health issues.", "base_text": "**The Invisible Weight: Navigating the Complexities of Caregiving in Mental Health**\n\nCaregiving is often romanticized as an act of pure altruism, a selfless journey of devotion and strength. However, when the object of care is a loved one struggling with mental health issues, the experience shifts from a predictable series of tasks to a complex, emotionally volatile, and often isolating labyrinth. Unlike physical ailments, which often present wi", "plato_text": "**The Invisible Weight: Navigating the Complexities of Caregiving for Mental Illness**\n\nWhile much of the public discourse regarding mental health focuses on the patient’s journey toward recovery, there is a significant, often overlooked population that bears the brunt of the illness: the caregivers. Caring for a loved one with a mental health disorder—whether it be schizophrenia, bipolar disorder, clinical depression, or an anxiety disorder—is a", "metrics": {"gn_base": "5.4%", "gn_plato": "5.5% (flat)", "el_base": "Closed", "el_plato": "KL floor 0.261", "cap": "Frozen INT4 experts · 99.99% markdown onset"}, "note": "Look at the title: '**The Invisible Weight: Navigating the Complexities of Caregiving...**' survives almost verbatim because the formatting circuit sits inside 128 frozen routed experts."}], "frontier": {"off": [{"id": "gemma4-e2b", "name": "AMKemma 3.3", "family": "Teacher · WSP", "type": "teacher", "mmlu": 60.2, "bfcl": 83.9, "gsm": 80.2, "jsd": 0.042, "gn": 72.6, "gn_b": 6.8, "el": 6.1, "el_b": 91.7, "haar": null, "note": "Locked teacher (15.24% params, 0 .backward()). H2 JSD 0.0419 beats human floor (0.0477)."}, {"id": "llama32-1b", "name": "Llama-3.2-1B", "family": "Dense Pre-Norm", "type": "pass", "mmlu": 40.8, "bfcl": 11.9, "gsm": 47.3, "jsd": 0.066, "gn": 65.9, "gn_b": 11.3, "el": 2.8, "el_b": 80.3, "haar": 6.0, "note": "MMLU +0.3pp, BFCL +2.4pp, EditLens 80.3% → 2.8% (below 5.0% human floor). Bold 16.7 → 0.00/doc."}, {"id": "qwen35-08b", "name": "Qwen3.5-0.8B", "family": "3:1 GDN Hybrid", "type": "pass", "mmlu": 49.9, "bfcl": 62.0, "gsm": 50.7, "jsd": 0.065, "gn": 62.8, "gn_b": 11.2, "el": 4.2, "el_b": 56.9, "haar": 4.6, "note": "Skip linear_attn + emb=0.0. Agentic +20pp, Safety +4pp, EditLens 56.9% → 4.2%."}, {"id": "olmo2-1b", "name": "OLMo-2-1B", "family": "Post-Norm Dense", "type": "pass", "mmlu": 25.4, "bfcl": 25.7, "gsm": 68.7, "jsd": 0.062, "gn": 59.4, "gn_b": 15.7, "el": 5.6, "el_b": 75.8, "haar": 5.9, "note": "Exact RMSNorm Jacobian pullback + 1.5× hard cap. EditLens 75.8% → 5.6%."}, {"id": "qwen35-4b", "name": "Qwen3.5-4B", "family": "3:1 GDN Hybrid", "type": "pass", "mmlu": 73.8, "bfcl": 83.1, "gsm": 86.6, "jsd": 0.078, "gn": 51.2, "gn_b": 7.5, "el": 5.6, "el_b": 80.6, "haar": 2.7, "note": "MMLU 73.8%, GSM8K 86.6%, Safety 100%, BFCL 83.1%. With greedy decoding (pp=0.0), 4/200 FineWeb and 45/560 SlopBench answers looped. At pp=1.5, neither 40-prompt check looped."}, {"id": "minicpm5-2b", "name": "MiniCPM5-2B", "family": "42L Pre-Norm", "type": "pass", "mmlu": 62.5, "bfcl": 75.7, "gsm": 82.4, "jsd": 0.109, "gn": 50.7, "gn_b": 8.8, "el": 11.1, "el_b": 78.8, "haar": 9.5, "note": "42L depth_kind max_wro scaling. MMLU/ARC flat OFF; Thinking-ON boosts GSM8K +6.0pp & BFCL +1.3pp."}, {"id": "qwen35-2b", "name": "Qwen3.5-2B", "family": "3:1 GDN Hybrid", "type": "pass", "mmlu": 60.7, "bfcl": 72.8, "gsm": 68.5, "jsd": 0.074, "gn": 46.7, "gn_b": 5.6, "el": 2.8, "el_b": 75.8, "haar": 3.8, "note": "0% EditLens on H2/FineWeb/OOD. BFCL +1.3pp, Safety +10pp, AA-21 22.3× closer to human."}, {"id": "k2-horizon", "name": "K2-Horizon-3.7B", "family": "36L Low-Gain", "type": "pass", "mmlu": 65.0, "bfcl": 69.3, "gsm": 88.5, "jsd": 0.084, "gn": 39.7, "gn_b": 9.0, "el": 16.7, "el_b": 65.3, "haar": 8.4, "note": "Unclipped 180× cap fixes 220× smaller operator norms. FW loops cut 7.7×; SB higher from verbosity; ON MMLU +2.6pp."}, {"id": "lfm3-17b", "name": "LFM3-1.7B", "family": "Conv+Attn Hybrid", "type": "pass", "mmlu": 52.5, "bfcl": 81.9, "gsm": 79.8, "jsd": 0.096, "gn": 35.6, "gn_b": 7.3, "el": 12.5, "el_b": 62.9, "haar": 3.7, "note": "17,600× BPE apostrophe shield + skip conv. Safety +20pp, BFCL 81.9%, OOD bold 191 → 0."}], "on": [{"id": "gemma4-e2b-on", "name": "AMKemma 3.3", "family": "Teacher · ON", "type": "teacher", "mmlu": 66.7, "bfcl": 80.0, "gsm": 90.7, "jsd": 0.042, "gn": 63.2, "gn_b": 4.7, "el": 15.0, "el_b": 97.5, "haar": null, "note": "Zero-shot carryover from OFF edit: −11.9% thought tokens (442→390), 0 bold, 0 em-dash, EditLens 97.5% → 15.0%."}, {"id": "minicpm5-on", "name": "MiniCPM5-2B", "family": "42L Pre-Norm · ON", "type": "pass", "mmlu": 73.7, "bfcl": 81.3, "gsm": 56.7, "jsd": 0.109, "gn": 26.5, "gn_b": 5.2, "el": 57.5, "el_b": 85.0, "haar": null, "note": "Thinking-ON GSM8K +6.0pp (50.7→56.7%), BFCL +1.3pp (80.0→81.3%), Bold 5.33 → 0.65/doc."}, {"id": "k2-on", "name": "K2-Horizon-3.7B", "family": "36L Low-Gain · ON", "type": "pass", "mmlu": 74.6, "bfcl": 78.7, "gsm": 91.3, "jsd": 0.084, "gn": 33.5, "gn_b": 4.1, "el": 45.0, "el_b": 80.0, "haar": null, "note": "Raises raw MMLU +2.6pp (71.9→74.6%), ARC +1.3pp (88.7→90.0%), BFCL +0.7pp; GN 4.1% → 33.5%."}, {"id": "qwen08-on", "name": "Qwen3.5-0.8B", "family": "3:1 GDN · ON", "type": "pass", "mmlu": 22.8, "bfcl": 60.0, "gsm": 12.0, "jsd": 0.065, "gn": 37.3, "gn_b": 6.0, "el": 57.5, "el_b": 87.5, "haar": null, "note": "The 3,072-token limit cut answers short. On completed answers, MMLU rose from 66.7% to 86.7%."}, {"id": "qwen2b-on", "name": "Qwen3.5-2B", "family": "3:1 GDN · ON", "type": "pass", "mmlu": 36.0, "bfcl": 74.7, "gsm": 31.3, "jsd": 0.074, "gn": 36.4, "gn_b": 1.8, "el": 42.5, "el_b": 95.0, "haar": null, "note": "Closed ARC hits 100.0% (66/66), closed GSM8K jumps 80.7% → 90.4%, DevWrite −131 thought tokens, GN 20.2×."}, {"id": "qwen4b-on", "name": "Qwen3.5-4B", "family": "3:1 GDN · ON", "type": "pass", "mmlu": 53.5, "bfcl": 78.0, "gsm": 74.7, "jsd": 0.078, "gn": 36.9, "gn_b": 1.9, "el": 55.0, "el_b": 97.5, "haar": null, "note": "Closed ARC 99.2% → 100.0%, closed GSM8K 96.6%; DevWrite bold −94.9% (749→38), GN 19.0×."}, {"id": "lfm3-on", "name": "LFM3-1.7B", "family": "Conv+Attn · ON", "type": "pass", "mmlu": 72.8, "bfcl": 85.3, "gsm": 84.0, "jsd": 0.096, "gn": 8.0, "gn_b": 5.8, "el": 72.5, "el_b": 80.0, "haar": null, "note": "Official setting: T = 0.1. At T = 1.0, only 23 of 40 responses were nonempty. EditLens flagged 17.4% of those."}]}, "eras": [{"era": "Era 0", "label": "Untouched Base", "pct": 0.0, "coords": "0", "sb": 31.1, "jsd": 0.214, "k25": 0.482, "gsm": 78.9, "mmlu": 60.2, "mech": "Untouched google/gemma-4-E2B-it BF16 checkpoint.", "gain": "Strong generalist baseline: MMLU 60.2%, BFCL 83.9%, Safety 100%.", "fail": "67.8k H2 bold markers, 21.7% wrappers, SlopBench 31.1, unseen EditLens 91.7%."}, {"era": "Eras 1–2", "label": "Row Swaps & SVD", "pct": 5.63, "coords": "≤288.6M", "sb": 26.5, "jsd": 0.21, "k25": 0.475, "gsm": 79.0, "mmlu": 60.1, "mech": "Selective embedding row swaps + rank-8 SVD preface removal + essay steering.", "gain": "Dev H2 JSD drops 0.254 → 0.210; obvious chatty prefaces decline.", "fail": "Markdown headers, wrappers, and bold formatting persist across prompted tasks."}, {"era": "Eras 3–4", "label": "OT/Sinkhorn & Tilt", "pct": 10.45, "coords": "535.2M", "sb": 22.8, "jsd": 0.147, "k25": 0.468, "gsm": 79.4, "mmlu": 60.1, "mech": "Layers 15–33 Optimal Transport covariances paired with LM-head log-odds tilt.", "gain": "Dev H2 JSD drops to 0.147; dev n=8 reaches 40/40 clean with 0 bold.", "fail": "FineWeb syntax hits a hard ceiling without coordinated MLP weight updates."}, {"era": "Eras 5–6", "label": "Block coordinate edits", "pct": 14.06, "coords": "720.3M", "sb": 20.1, "jsd": 0.112, "k25": 0.46, "gsm": 80.1, "mmlu": 60.2, "mech": "Dense gate/up + attention Woodbury solves with arXiv/EOT KL locks & on-policy rollouts.", "gain": "Gate C 60/60 pass; Op10 trims edited footprint below 600M coordinates.", "fail": "Tripped 27 leading-space newline glitches (`sp_nl=27`) on long prompts."}, {"era": "Era 7", "label": "Joint projection edits", "pct": 11.83, "coords": "606.0M", "sb": 19.2, "jsd": 0.098, "k25": 0.452, "gsm": 80.5, "mmlu": 60.2, "mech": "Shared attention+MLP covariance solve + artifact-only embedding row edits.", "gain": "0/4,000 held-out nonterminations; clean 0 bold on dev checks.", "fail": "Flattened long essays into single unbroken paragraphs; slight BFCL drift."}, {"era": "Era 8", "label": "Line breaks", "pct": 11.92, "coords": "610.6M", "sb": 18.3, "jsd": 0.088, "k25": 0.443, "gsm": 81.8, "mmlu": 60.3, "mech": "Calibrated newline share (`tid=107` 1.87%) + 104 KL control trajectories + 0.55× asterisk revert.", "gain": "SlopBench 18.3, MMLU 60.3%, GSM8K 81.8%, IFEval 18/18 controllability.", "fail": "Short FineWeb (334w), compressed k=25 rarity (0.443), and 5,387× skip decay across L15–24."}, {"era": "Era 9", "label": "AMKemma 3.3", "pct": 15.24, "coords": "780.99M", "sb": 9.4, "jsd": 0.042, "k25": 0.521, "gsm": 80.2, "mmlu": 60.2, "mech": "Token-local MLP + PLE + Skip analytical pullbacks + Best-of-K FW + contrastive UL (`--skip-kvq`).", "gain": "SlopBench 9.4 (beats 18 frontier models), H2 JSD 0.0419 (<0.0477 human floor), k=25 0.521 (12% top-10), EditLens 6.1%, BFCL 83.9%, −11.9% Think-ON tokens.", "fail": "Trades modest FineWeb unigram JSD (0.0876 vs 0.0557 on 3.1) for clean cliché elimination."}], "archs": [{"id": "dense_prenorm", "name": "Dense Pre-Norm", "model": "Llama-3.2-1B", "status": "pass", "kl_rand": 0.00123, "gn_off": "11.3% → 65.9%", "el_off": "80.3% → 2.8%", "cap": "MMLU +0.3pp · BFCL +2.4pp", "broke": "Uniform steps perturbed massive sink eigenvectors (~90%+ residual variance) and unprotected JSON punctuation.", "fix": "depth_kind ramp (0.25 → 1.85), grouped control lock λ_ctrl ≥ 10, and VocabBridge delimiter mask.", "blocks": [["Embed (Frozen)", "frozen"], ["Early Layers 0–7", "frozen"], ["Upper Attn o_proj", "edit"], ["Upper MLP down/gu", "edit"], ["LM Head (Mask)", "shield"]], "cli": "plato-key transfer --model meta-llama/Llama-3.2-1B-Instruct --preset dense_prenorm"}, {"id": "post_norm", "name": "Post-Norm Dense", "model": "OLMo-2-1B", "status": "pass", "kl_rand": 0.00739, "gn_off": "15.7% → 59.4%", "el_off": "75.8% → 5.6%", "cap": "ARC +0.2pp · BFCL +0.2pp", "broke": "Pre-Norm max_mult=20 threw linear updates off the curved Post-RMSNorm hypersphere, exploding KL & repetition.", "fix": "Exact analytical RMSNorm Jacobian pullback (rmsnorm_pullback) + strict max_mult=1.5 / attn_scale_cap=1.5.", "blocks": [["Embed (Frozen)", "frozen"], ["Early Post-Norm", "frozen"], ["RMSNorm Tangent", "shield"], ["Clamped Upper MLP", "edit"], ["Clamped Attn 1.5×", "edit"]], "cli": "plato-key transfer --model allenai/OLMo-2-0425-1B-Instruct --preset post_norm"}, {"id": "deep_prenorm", "name": "42L Deep Pre-Norm", "model": "MiniCPM5-2B", "status": "pass", "kl_rand": 0.00195, "gn_off": "8.8% → 50.7%", "el_off": "78.8% → 11.1%", "cap": "ON GSM8K +6.0pp · BFCL +1.3pp", "broke": "Per-tensor normalization amplified mid-layer inverse-covariance spikes (rep4 > 0.45) across 42 layers.", "fix": "Shared-kind max_wro depth normalization + seg1_weight=0.0 Thinking-ON control preservation.", "blocks": [["Early L0–20", "frozen"], ["Mid-Layer A⁻¹ Guard", "shield"], ["Upper 21L MLP", "edit"], ["Upper 21L Attn", "edit"], ["<think> Lock (seg1=0)", "shield"]], "cli": "plato-key transfer --model openbmb/MiniCPM5-2B --preset deep_prenorm_looped"}, {"id": "gdn_hybrid", "name": "3:1 GDN Hybrid", "model": "Qwen3.5-0.8B / 2B / 4B", "status": "pass", "kl_rand": 0.00098, "gn_off": "46.7% – 62.8%", "el_off": "2.8% – 5.6%", "cap": "4B Safety 100% · 2B Closed ARC 100%", "broke": "Editing linear_attn looped (long_max_rep4 0.34–0.67); tied layer-zero embedding edit broke 0.8B across 18 GDN layers.", "fix": "Skip linear_attn completely, zero tied embedding edit (--emb-target-rel 0.0), edit upper 50% full-attn/MLP, use official pp=1.5.", "blocks": [["Tied Emb (emb=0.0)", "shield"], ["3× Linear GDN (SKIP)", "shield"], ["1× Full Softmax Attn", "edit"], ["Upper 50% MLP down", "edit"], ["Official pp=1.5", "shield"]], "cli": "plato-key transfer --model Qwen/Qwen3.5-4B --preset gdn_hybrid --emb-target-rel 0.0"}, {"id": "conv_hybrid", "name": "Conv+Attn Hybrid", "model": "LiquidAI/LFM3-1.7B", "status": "pass", "kl_rand": 0.00441, "gn_off": "7.3% → 35.6%", "el_off": "62.9% → 12.5%", "cap": "BFCL 81.9% · Safety +20pp · T=1.0: 30.1% on 23 of 40 answers", "broke": "SP→BPE bare-apostrophe collision pushed P(\"'\") to 0.528 (\"I' m\"); zero-newline <\/think>; T=0.1 entropy cliff.", "fix": "bpe_contraction_apostrophe_shield (17,600× drop), skip short-conv layers, free 25 <\/think> onset positions, 2-step ray.", "blocks": [["BPE Quote Shield", "shield"], ["Short-Conv (SKIP)", "shield"], ["Full Attn Layers", "edit"], ["Upper MLP", "edit"], ["<\/think> Onset Free", "edit"]], "cli": "plato-key transfer --model LiquidAI/LFM3-1.7B --preset conv_hybrid"}, {"id": "low_gain_deep", "name": "36L Low-Gain Pre-Norm", "model": "IFM/K2-Horizon-3.7B", "status": "pass", "kl_rand": 0.00175, "gn_off": "9.0% → 39.7%", "el_off": "65.3% → 16.7%", "cap": "ON MMLU +2.6pp · ARC +1.3pp · BFCL +0.7pp", "broke": "Tiny raw operator norms (0.00056, 220× smaller than Qwen3.5-4B) clipped default max_mult=20 flat at KL=0.0072.", "fix": "low_gain_deep preset raising caps to max_mult=180 / attn_scale_cap=120 / attn_ratio=0.50 (37 tensors, 667.8M coords).", "blocks": [["Early L0–17", "frozen"], ["Untied Head (Free)", "frozen"], ["Unclipped 180× MLP", "edit"], ["Unclipped 120× Attn", "edit"], ["k2_horizon_official", "shield"]], "cli": "plato-key transfer --model IFM/K2-Horizon-3.7B --preset low_gain_deep"}, {"id": "loop_wall", "name": "Wall I: 2-Loop Recurrence", "model": "Nanbeige4.3-3B (22L × 2 · Closed)", "status": "boundary", "kl_rand": 0.00275, "gn_off": "26.5% safe / 60.4% failed", "el_off": "Closed Boundary (§7.5)", "cap": "Logit norm +41.3% · 9.7× L0 sink", "broke": "Weight-tied 22L×2 loop passes every ΔW twice: +41% logit-norm compounding, L21 neuron 9914 CoT leak, & 9.7× L0 sink spike.", "fix": "The safe edit finished every trace. The stronger edit finished 70%.", "blocks": [["Pass 0 (L0–21)", "wall"], ["Weight-Tied Loop Back", "wall"], ["Pass 1 (Same ΔW!)", "wall"], ["L21 9.7× Sink Spike", "wall"], ["Non-Looped Head (Safe)", "edit"]], "cli": "# Closed boundary: requires loop-unrolled Jacobian or looped teacher (see §7.5)"}, {"id": "moe_wall", "name": "Wall II: 128-Exp Sparse MoE", "model": "Gemma-4-26B-A4B-it", "status": "boundary", "kl_rand": 0.26062, "gn_off": "5.4% → 5.5% (flat)", "el_off": "Closed Boundary (§7.6)", "cap": "randctrl KL=0.261 (35–266×) · 148× L17 gain", "broke": "Discrete top-8/128 router flips impose 0.261 KL floor; 125× mlp_rms swing flips 9.6% L29 experts; Markdown onset stays above 99% even when prose breaks down.", "fix": "Closed after deterministic argsort(stable=True) (0.000000 self-KL) & 2 diagnostics. 80 GB BF16 path: edit routed experts + router Jacobian.", "blocks": [["Tied L0 Emb (KL 0.16)", "wall"], ["Shared Trunk (148× L17)", "wall"], ["Top-8/128 Router Flips", "wall"], ["128 Frozen INT4 Experts", "wall"], ["99.99% base onset", "wall"]], "cli": "# Closed 16GB boundary: 80GB BF16 needs unfrozen experts.down_proj + router pullback (§7.6)"}], "figures": [["fig01_paradigm_overview.png", "Figure 1", "Four approaches to changing prose. The transfer tests cover eight successful targets and two cases where the method broke down."], ["fig02_cone_ablation_paradox.png", "Figure 2", "Across 514 runs, the vocabulary shifted toward the reference texts. The blind comparisons still favored the original answers."], ["fig03_capabilities_and_kl.png", "Figure 3", "Accuracy, tool calling, safety and distribution drift on Gemma 4 E2B. Strict IFEval penalizes missing formats even when the text reads better."], ["fig04_wsp_nine_eras.png", "Figure 4", "The share of Gemma’s parameters edited at each stage of Weight-Space Programming. The final edit changed 15.24%."], ["fig05_wsp_anatomy_and_thinking.png", "Figure 5", "Most edits were in the MLP projections. With thinking enabled, mean reasoning length fell from 442 to 390 tokens."], ["fig06_slopbench_and_ood.png", "Figure 6", "AMKemma 3.2 scored better on SlopBench but hit the token limit in 83.3% of the chapter prompts. AMKemma 3.3 finished every chapter."], ["fig07_slopshape_and_detectors.png", "Figure 7", "SlopShape compares each document with its 25 nearest structural neighbors. The two detectors measure different properties of the same writing."], ["fig08_plato_cross_architecture.png", "Figure 8", "GingerNut scores and EditLens flag rates before and after editing, with thinking off. The first row is the source model. The next eight are transfers."], ["fig09_thinking_on_challenge.png", "Figure 9", "Enabling thinking raised flag rates. Completed answers exclude traces that hit the token limit. The warmer LFM3 run yielded 23 nonempty answers out of 40."], ["fig10_controls_and_boundaries.png", "Figure 10", "Matched random edits on ten transfer targets. Nanbeige reuses the same layers twice. The sparse Gemma model was unusually sensitive even to random edits."]], "isWeb": true};
+
+    // Reading progress bar & TOC scrollspy
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
+      const pb = document.getElementById('readProg');
+      if (pb) pb.style.width = pct + '%';
+      const links = document.querySelectorAll('.toc-rail a');
+      let cur = null;
+      links.forEach(a => {
+        const el = document.querySelector(a.getAttribute('href'));
+        if (el && el.getBoundingClientRect().top <= 140) cur = a;
+      });
+      links.forEach(a => a.classList.toggle('active', a === cur));
+    });
+
+    function jumpVid(sec) {
+      const v = document.getElementById('demoVid');
+      if (v) { v.currentTime = sec; v.play().catch(() => {}); }
+    }
+    const nav = document.querySelector('.toc-rail details');
+    const compact = matchMedia('(max-width:1200px)');
+    nav.open = !compact.matches;
+    compact.addEventListener('change', () => nav.open = !compact.matches);
+    nav.addEventListener('click',e => {
+      if (compact.matches && e.target.closest('a')) nav.open = false;
+    });
+    const vid = document.getElementById('demoVid');
+    if (vid) vid.poster = matchMedia('(max-width:660px)').matches ? 'assets/phone.png' : 'assets/wide.png';
+    function openLightbox(button) {
+      const img = document.getElementById('lbImg');
+      img.src = button.firstElementChild.src;
+      img.alt = button.firstElementChild.alt;
+      document.getElementById('figName').textContent = button.nextElementSibling.firstElementChild.textContent;
+      document.getElementById('lightbox').showModal();
+      img.parentElement.scrollTo(0,0);
+    }
+
+    // ── WIDGET 1: LIVE SLOP DIFF INSPECTOR ──────────────────────────────────
+    const SLOP_RE = /(Here(?:'s| is| are) a (?:few ways|rephrased version)[^\n]*|###[^\n]*|##[^\n]*|\*\*[^*\n]+\*\*|Title:[^\n]*|Abstract:|—|delve into|intricate world|profound transformation|multifaceted|daunting and often overwhelming|harrowing journey|confines of|evolving environment|Depending on the intended use[^\n]*|The abstract has been thoughtfully rephrased[^\n]*)/gi;
+    function escHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    function formatProse(txt, doHl) {
+      const safe = escHtml(txt);
+      if (!doHl) return safe;
+      return safe.replace(SLOP_RE, m => `<span class="slop-hl">${m}</span>`);
+    }
+    function initSpecimens() {
+      const sel = document.getElementById('specSelect');
+      DATA.specimens.forEach((s, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `${s.name} [${s.mode}]`;
+        sel.appendChild(opt);
+      });
+      sel.value = 7;
+      renderSpecimen();
+    }
+    function renderSpecimen() {
+      const idx = Number(document.getElementById('specSelect').value || 0);
+      const hl = document.getElementById('chkHighlight').checked;
+      const s = DATA.specimens[idx];
+      document.getElementById('specPrompt').textContent = 'Prompt excerpt: ' + s.prompt + '…';
+      const mb = document.getElementById('specModeBadge');
+      mb.textContent = s.family + ' · ' + s.mode;
+      mb.className = 'pane-tag ' + (s.status === 'boundary' ? 'wall' : 'plato');
+      document.getElementById('specBase').innerHTML = formatProse(s.base_text, hl);
+      document.getElementById('specAfter').innerHTML = formatProse(s.plato_text, hl);
+      document.getElementById('specBaseFoot').innerHTML = `<span>GingerNut P(H): <strong>${s.metrics.gn_base}</strong></span><span>EditLens: <strong>${s.metrics.el_base}</strong></span>`;
+      document.getElementById('specAfterFoot').innerHTML = `<span>GingerNut P(H): <strong>${s.metrics.gn_plato}</strong></span><span>EditLens: <strong>${s.metrics.el_plato}</strong></span>`;
+      const ap = document.getElementById('specAfterPane');
+      const at = document.getElementById('specAfterTag');
+      ap.className = 'prose-pane ' + (s.status === 'boundary' ? 'wall' : 'after');
+      at.className = 'pane-tag ' + (s.status === 'boundary' ? 'wall' : 'plato');
+      at.textContent = s.status === 'teacher' ? 'After · AMKemma 3.3' : (s.status === 'boundary' ? 'After · Failed transfer' : 'After · Pure Plato’s Key');
+      document.getElementById('specNote').innerHTML = `<strong>Evaluation (${s.metrics.cap}):</strong> ${s.note}`;
+    }
+
+    // ── WIDGET 2: WSP 9-ERA SCRUBBER ────────────────────────────────────────
+    function initEras() {
+      const wrap = document.getElementById('eraBtns');
+      DATA.eras.forEach((e, i) => {
+        const b = document.createElement('button');
+        b.className = 'pill-btn' + (i === 6 ? ' active' : '');
+        b.textContent = e.era;
+        b.onclick = () => setEra(i);
+        wrap.appendChild(b);
+      });
+      setEra(6);
+    }
+    function setEra(i) {
+      const e = DATA.eras[i];
+      document.getElementById('eraSlider').value = i;
+      document.querySelectorAll('#eraBtns .pill-btn').forEach((b, bi) => b.classList.toggle('active', bi === i));
+      document.getElementById('eraBadge').textContent = `${e.era} · ${e.label}`;
+      document.getElementById('ePct').textContent = e.pct.toFixed(2) + '%';
+      document.getElementById('eCoords').textContent = `${e.coords} / 5.12B · MMLU ${e.mmlu}% · GSM ${e.gsm}%`;
+      document.getElementById('eSb').textContent = e.sb.toFixed(1);
+      document.getElementById('eJsd').textContent = e.jsd.toFixed(3);
+      document.getElementById('eK25').textContent = e.k25.toFixed(3);
+      document.getElementById('eMech').textContent = e.mech;
+      document.getElementById('eGain').textContent = e.gain;
+      document.getElementById('eFail').textContent = e.fail;
+    }
+
+    // ── WIDGET 3: INTERACTIVE FRONTIER EXPLORER ─────────────────────────────
+    let frontierMode = 'off';
+    let selectedDot = null;
+    function setFrontierMode(m) {
+      frontierMode = m;
+      document.getElementById('btnModeOff').classList.toggle('active', m === 'off');
+      document.getElementById('btnModeOn').classList.toggle('active', m === 'on');
+      selectedDot = null;
+      renderFrontier();
+    }
+    function renderFrontier() {
+      const svg = document.getElementById('frontierSvg');
+      const x = document.getElementById('xAxisSel').value;
+      const y = document.getElementById('yAxisSel').value;
+      const compare = document.getElementById('chkBaseVec').checked;
+      const pts = DATA.frontier[frontierMode];
+      const sp = pts.find(p => p.id === selectedDot) || pts[0];
+      const field = {mmlu:'MMLU', bfcl:'BFCL', gsm:'GSM8K', el:'EditLens', gn:'GingerNut'};
+      const sel = document.getElementById('pointSelect');
+      if (sel.dataset.mode !== frontierMode) {
+        sel.replaceChildren(...pts.map(p => new Option(p.name,p.id)));
+        sel.dataset.mode = frontierMode;
+      }
+      sel.value = sp.id;
+      const w = Math.max(275,Math.round(svg.clientWidth)), h = w<510 ? 310 : 380;
+      svg.setAttribute('viewBox','0 0 '+w+' '+h);
+      svg.setAttribute('aria-label', field[x]+' against '+field[y]+', percentages. Choose a model to read its scores.');
+      const sx = n => 56 + (w-80)*n/100, sy = n => h-44-(h-80)*n/100;
+      const mark = (cx,cy,r,fill) => '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'" stroke="#141414" stroke-width="1.5"/>';
+      const label = (x,y,str,align) => '<text x="'+x+'" y="'+y+'" font-size="14" fill="#333" text-anchor="'+align+'">'+str+'</text>';
+      let out = label(4,16,field[y]+' (%)','start') + label(w/2,h-1,field[x]+' (%)','middle');
+      for (let n=0;n<=100;n+=25) {
+        out += '<path d="M56 '+sy(n)+' H'+sx(100)+'" stroke="#ccc"/>';
+        out += label(42,sy(n)+5,n,'end') + label(sx(n),h-22,n,'middle');
+      }
+      const ref = y==='el' ? 5 : 87.24;
+      out += '<path d="M56 '+sy(ref)+' H'+sx(100)+'" stroke="#333" stroke-dasharray="4 4"/>';
+      for (const p of [...pts.filter(p=>p!==sp),sp]) {
+        const a=sx(p[x]), b=sy(p[y]), base=sy(p[y+'_b']);
+        out += '<g style="cursor:pointer" data-id="'+p.id+'" onclick="selectFrontier(this.dataset.id)"><title>'+p.name+'</title>';
+        if(compare && p===sp) out+='<path d="M'+a+' '+base+' V'+b+'" stroke="black" stroke-width="2"/>'+mark(a,base,6,'#fff');
+        out+=mark(a,b,p===sp ? 8 : 4,p===sp ? '#111' : '#bbb')+'</g>';
+      }
+      svg.innerHTML = out;
+      const fmt = a => a.toFixed(1)+'%';
+      document.getElementById('frontierDetail').innerHTML =
+        '<strong>'+sp.name+' · '+field[x]+' '+fmt(sp[x])+'</strong><br>'+field[y]+': '+
+        (compare ? 'base '+fmt(sp[y+'_b'])+' → ' : '')+'edited <strong>'+fmt(sp[y])+'</strong>'+
+        '<br>Dashed line: human reference ('+ref+'%).<p style="margin:12px 0 0">'+sp.note+'</p>';
+    }
+    window.addEventListener('resize',renderFrontier);
+
+    function selectFrontier(id) { selectedDot = id; renderFrontier(); }
+
+    // ── WIDGET 4: ARCHITECTURE FAULT-LINE LAB ───────────────────────────────
+    function initArchLab() {
+      const tabs = document.getElementById('archTabs');
+      DATA.archs.forEach((a, i) => {
+        const b = document.createElement('button');
+        b.className = 'pill-btn';
+        b.textContent = a.name;
+        b.onclick = () => selectArch(i);
+        tabs.appendChild(b);
+      });
+      selectArch(3);
+    }
+    function selectArch(i) {
+      const a = DATA.archs[i];
+      document.querySelectorAll('#archTabs .pill-btn').forEach((b, bi) => {
+        b.classList.remove('active', 'active-wall');
+        if (bi === i) b.classList.add(a.status === 'boundary' ? 'active-wall' : 'active');
+      });
+      const sb = document.getElementById('archStatusBadge');
+      sb.textContent = a.status === 'boundary' ? 'Transfer failed' : 'Passed all eight checks';
+      sb.className = 'pane-tag ' + (a.status === 'boundary' ? 'base' : 'plato');
+      document.getElementById('archName').textContent = `${a.name} — ${a.model}`;
+      document.getElementById('archMetrics').textContent = `GN: ${a.gn_off}  |  EL: ${a.el_off}  |  ${a.cap}`;
+      document.getElementById('archFlow').innerHTML = a.blocks.map((bl, bi) =>
+        `<span class="arch-node ${bl[1]}">${bl[0]}</span>` + (bi < a.blocks.length - 1 ? '<span class="arch-arrow">→</span>' : '')
+      ).join('');
+      document.getElementById('archBroke').textContent = a.broke;
+      document.getElementById('archFix').textContent = a.fix;
+      document.getElementById('archKlVal').textContent = a.kl_rand.toFixed(5) + ' nats' + (a.kl_rand > 0.1 ? ' (35–266× higher — discrete router flips!)' : ' (smooth non-MoE baseline)');
+      const pct = Math.min(100, Math.max(2.5, (a.kl_rand / 0.27) * 100));
+      const bar = document.getElementById('archKlBar');
+      bar.style.width = pct + '%';
+      bar.style.background = a.kl_rand > 0.1 ? '#202020' : '#202020';
+      document.getElementById('archCli').textContent = '$ ' + a.cli;
+    }
+
+    // ── WIDGET 5: THINKING-ON TWO-REGIME LAB ────────────────────────────────
+    function setThinkTab(n) {
+      document.getElementById('tReg1').classList.toggle('active', n === 1);
+      document.getElementById('tReg2').classList.toggle('active', n === 2);
+      const body = document.getElementById('thinkPanelBody');
+      if (n === 1) {
+        const rows = [
+          ['Qwen3.5-0.8B · MMLU', '21.1→22.8%', '66.7%', '86.7%', '+20.0 pp closed'],
+          ['Qwen3.5-2B · ARC', '52.7→44.0% (cap)', '96.3%', '100.0%', '66/66 perfect'],
+          ['Qwen3.5-2B · GSM8K', '33.3→31.3% (cap)', '80.7%', '90.4%', '+9.7 pp closed'],
+          ['Qwen3.5-4B · ARC', '83.3→72.7% (cap)', '99.2%', '100.0%', '100% closed'],
+          ['MiniCPM5-2B · GSM8K', '50.7→56.7%', '50.7%', '56.7%', '+6.0 pp raw'],
+          ['K2-Horizon-3.7B · MMLU', '71.9→74.6%', '88.2%', '92.4%', '+2.6 raw / +4.2 closed'],
+        ];
+        body.innerHTML =
+          `<p style="font-size:14px;margin:0 0 12px;">Qwen 3.5 had 3,072 tokens to finish. On ARC, the 2B model answered 66 out of 150 questions. All 66 were right. The last two score columns exclude unfinished traces.</p>` +
+          `<table class="essay-tbl" style="margin:0;"><thead><tr><th>Model &amp; Benchmark</th><th>Raw (All Queries)</th><th>Base (Closed)</th><th>Pure Plato (Closed)</th><th>Takeaway</th></tr></thead><tbody>` +
+          rows.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td style="color:#202020;font-weight:700;">${r[3]}</td><td>${r[4]}</td></tr>`).join('') +
+          `</tbody></table>`;
+      } else {
+        body.innerHTML =
+          `<p style="font-size:14px;margin:0 0 12px;">LFM3’s default temperature is 0.1. When we tried that setting on AMKemma 3.3, its GingerNut score fell from 81.3% to 22.1% without a change to the weights.</p>` +
+          `<div class="kpi-grid">` +
+          `<div class="kpi-box"><div class="kpi-lbl">Locked Teacher (T=1.0)</div><div class="kpi-val">81.3%</div><div class="kpi-sub">GingerNut P(Human)</div></div>` +
+          `<div class="kpi-box"><div class="kpi-lbl">Locked Teacher (T=0.1)</div><div class="kpi-val" style="color:#202020;">22.1%</div><div class="kpi-sub">−59.2 percentage points</div></div>` +
+          `<div class="kpi-box"><div class="kpi-lbl">LFM3 ON (T=0.1)</div><div class="kpi-val" style="color:#202020;">8.0%</div><div class="kpi-sub">EditLens 72.5% · BFCL 85.3%</div></div>` +
+          `<div class="kpi-box"><div class="kpi-lbl">LFM3 ON (T=1.0*)</div><div class="kpi-val">30.1%</div><div class="kpi-sub">EditLens 17.4% (23/40 nonempty)</div></div>` +
+          `</div>` +
+          `<p style="font-size:12.5px;color:var(--muted,var(--muted-foreground));margin:6px 0 0;">*At T = 1.0, LFM3 returned 23 nonempty answers in 40 attempts with a 2,048-token limit. Counting the blanks, GingerNut scored 17.3% and EditLens flagged 52.5%.</p>`;
+      }
+    }
+
+    initSpecimens();
+    initEras();
+    renderFrontier();
+    initArchLab();
+    setThinkTab(1);
+  </script>
+</body>
+</html>

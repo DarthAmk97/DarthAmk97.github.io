@@ -62,6 +62,9 @@ class Page(HTMLParser):
         self.text.append(data)
 
 
+INTERACTIVE_ESSAYS = {"/unslopping-ai/index.html"}
+
+
 def check(target):
     remote = urlsplit(target).scheme in ("http", "https")
     home = target.rstrip("/") + "/" if remote else HOME
@@ -94,7 +97,7 @@ def check(target):
         resolved, body = read(url, expected)
         parsed = Page(body.decode("utf-8-sig"))
         assert not (parsed.noindex and not parsed.refresh and expected != 404 and not resolved.endswith("/404.html")), f"Unindexable public page: {url}"
-        assert not parsed.script, f"Unexpected JavaScript or SPA fallback: {url}"
+        assert not parsed.script or urlsplit(resolved).path in INTERACTIVE_ESSAYS, f"Unexpected JavaScript or SPA fallback: {url}"
         return resolved, parsed
 
     def local_refs(url, refs):
